@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5e3df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest?v=010"><link rel="apple-touch-icon" href="fg-icon.png"><link rel="icon" type="image/png" href="icon.png?v=010"><title>FG CALC</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#dedfd7;color:#2c332e;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}body{display:flex;justify-content:center;overscroll-behavior:none}main{width:100%;max-width:520px;height:100dvh;min-height:480px;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) 15px max(12px,env(safe-area-inset-bottom));background:#e5e3df}header{display:flex;justify-content:space-between;align-items:center;padding:3px 1px 0;font-size:13px;font-weight:700;letter-spacing:1.8px}header small{font-size:11px;letter-spacing:1px;color:#65736b}.screen{flex:1;min-height:0;background:#fafaf4;border:1px solid #b8c0af;border-radius:13px;padding:14px;display:flex;flex-direction:column;box-shadow:inset 0 1px 3px #33422c12;gap:8px}.label{font-size:12px;letter-spacing:1.6px;font-weight:650;color:#647167}.expression{flex:1;min-height:0;position:relative;cursor:text;touch-action:manipulation;user-select:none;outline:none;overflow:hidden}.chars{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500;font-size:36px;line-height:1.34;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0;overflow:hidden;min-height:100%;color:#283c31}.char{position:relative;flex:0 0 .72em;width:.72em;white-space:pre;text-align:center;display:inline-block;height:1.34em}.char.cursor:before{content:"";position:absolute;left:-1px;top:9%;height:82%;width:2px;background:#287d59;border-radius:1px;animation:blink 1.2s step-end infinite}.char.end{flex-basis:3px;width:3px}@keyframes blink{0%,65%,100%{opacity:1}80%{opacity:0}}.hint{position:absolute;top:3px;left:1px;color:#8a9184;font-size:14px;pointer-events:none}.tools{display:flex;align-items:center;justify-content:flex-end;gap:8px}.tools button{width:63px;height:37px;border-radius:7px;font-size:22px;background:#e4e7dc;box-shadow:none}.tools .grow{flex:1;font-size:11px;color:#778178}.answer{border-top:1px solid #c9cec0;padding-top:10px;min-height:75px}.answer-top{display:flex;align-items:center;justify-content:space-between}.detail{font-size:12px;color:#627266;text-align:right;min-height:15px}.result{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:39px;line-height:1.2;font-weight:650;letter-spacing:-1.8px;overflow-wrap:anywhere;color:#244738}.result.error{font-family:inherit;font-size:16px;letter-spacing:0;line-height:1.4;color:#a04435}.keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(42px,1fr));gap:7px;height:43%;max-height:360px;min-height:226px}button{font:inherit;border:1px solid #c5c9bf;background:#fcfcf6;color:#28362d;border-radius:10px;box-shadow:0 2px 0 #b8bcb0;font-size:clamp(22px,5.4vw,30px);font-weight:550;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .08s,transform .08s}button:active{transform:translateY(2px);box-shadow:none;background:#cbd6ca}button:focus-visible{outline:3px solid #729e85;outline-offset:1px}.operator{background:#cfd6c9;color:#324d3e}.special{font-size:clamp(14px,3.8vw,19px);font-weight:750;letter-spacing:.3px}.clear{background:#d8c9b8;border-color:#c8b9a7}.enter{background:#365a49;border-color:#365a49;color:white;box-shadow:0 2px 0 #244234}.enter:active{background:#244234}.foot{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#667169;letter-spacing:.2px;white-space:nowrap}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}@media(max-height:650px){main{gap:7px;padding:8px 12px}.screen{padding:10px;gap:5px}.keypad{gap:5px}.answer{min-height:60px}.result{font-size:31px}.tools button{height:30px}.foot{font-size:10px}}@media(min-width:560px){main{height:min(880px,100dvh);box-shadow:0 0 35px #33422c20}}
+
+header{letter-spacing:1px;gap:8px;padding:0 1px;min-height:38px}header .brand{display:flex;flex-direction:column;gap:3px;white-space:nowrap}header small{font-size:10px}.segment{display:flex;gap:2px;background:#f9f9f3;border:1px solid #bdc4b6;border-radius:9px;padding:2px;flex-shrink:0}.segment button{font-size:14px;font-weight:700;letter-spacing:.5px;border:0;box-shadow:none;border-radius:6px;background:transparent;padding:8px 12px}.segment button[aria-pressed=true]{background:#365a49;color:#fff}.segment button:active{transform:none}
+main{gap:8px;min-height:480px;padding-left:10px;padding-right:10px}.screen{padding:12px;gap:6px;min-height:112px}.label{font-size:12px}.char.separator{color:#829286}.char.cursor:before{animation:none}.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tools button{width:100%;height:36px;font-size:22px;border-radius:7px;box-shadow:none}.tools #clear{font-size:14px;font-weight:750;background:#d8c9b8;border-color:#c8b9a7}.answer{min-height:64px;padding-top:6px}.answer-top{gap:5px}.detail{font-size:12px;overflow-wrap:anywhere;max-width:75%}.keypad{display:flex;flex-direction:column;height:56%;min-height:260px;max-height:460px;gap:6px}.op-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:0 0 42px}.number-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;flex:1;min-height:0}.number-grid button{font-size:clamp(32px,9vw,46px);font-weight:550}.number-grid .backspace{font-size:22px;font-weight:650;background:#d8c9b8;border-color:#c8b9a7}.op-row button{font-size:26px;border-radius:8px}.enter{flex:0 0 55px;width:100%;font-size:24px;font-weight:700;letter-spacing:.4px}.operator:disabled{opacity:.38;cursor:default;box-shadow:none}.foot{font-size:11px;white-space:normal;min-height:14px}.result{font-size:36px}.hint{font-size:14px}@media(max-height:650px){main{gap:5px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.screen{padding:8px;gap:4px}.keypad{height:55%;min-height:230px;gap:5px}.op-row{flex-basis:34px}.number-grid{gap:4px}.enter{flex-basis:43px}.tools button{height:30px}.answer{min-height:54px;padding-top:4px}.number-grid button{font-size:32px}.number-grid .backspace{font-size:19px}.foot{font-size:10px}}
+
+[hidden]{display:none!important}header{min-height:23px;justify-content:space-between;gap:6px}header .brand{flex-direction:row;align-items:center;gap:9px;font-size:18px;letter-spacing:1.2px}header small{font-size:11px}header img{width:23px;height:23px;border-radius:5px}.segment{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:2px}.segment button{font-size:clamp(11px,3.4vw,14px);padding:7px 0;min-width:0}.tools{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.tools button{height:35px;font-size:21px}.tools #clear{font-size:12px}.tools button:disabled{opacity:.38}.keypad{height:54%;min-height:255px;max-height:440px}.screen{min-height:100px}.answer{min-height:60px}.convert{flex:1;min-height:0;display:flex;align-items:stretch;gap:8px}.convert-box{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative;border:1px solid #d3d7ca;border-radius:8px;padding:8px;background:#f4f5ec;cursor:pointer;touch-action:manipulation}.convert-box.active{border:2px solid #365a49;padding:7px;background:#fffef7}.convert-box .unit{font-size:14px;font-weight:700;color:#52685c}.convert-box .expression{min-height:35px;flex:1}.convert-box .chars{font-size:30px}.convert-box .char{flex-basis:.72em}.converted{font:600 30px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#365a49;text-align:right;overflow-wrap:anywhere}.pair-divider{align-self:center;font-size:20px;color:#74857a}.fx-info{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:#58695f}.fx-info span{flex:1;min-width:120px}.fx-info button{font-size:12px;box-shadow:none;border-radius:6px;height:28px;padding:0 9px;background:#e3e8dd}.fx-info button:disabled{opacity:.5}.conversion-note{font-size:12px;color:#58695f;line-height:1.3}.rate-dialog{max-width:330px;width:90vw;border:1px solid #b8c0af;border-radius:12px;color:#293a2f;background:#fafaf4;padding:18px}.rate-dialog::backdrop{background:#28362d66}.rate-dialog label{display:block;font-size:14px;margin-bottom:8px}.rate-dialog input{width:100%;font:inherit;font-size:24px;padding:9px;border:1px solid #9fae9f;border-radius:6px}.rate-dialog menu{display:flex;padding:0;gap:8px;margin:14px 0 0}.rate-dialog menu button{flex:1;font-size:16px;padding:8px}.rate-dialog #rateError{font-size:12px;color:#a04435}.result.error{font-size:15px}.foot{font-size:11px;line-height:1.2}
+@media(max-height:650px){header .brand{font-size:15px}.segment button{padding:5px 0}.screen{min-height:96px}.keypad{height:51%;min-height:214px}.tools button{height:30px}.answer{min-height:49px}.convert-box{padding:5px}.convert-box.active{padding:4px}.fx-info button{height:24px}.fx-info,.conversion-note{font-size:10px}.rate-dialog{padding:14px}}@media(max-width:340px){main{padding-left:6px;padding-right:6px}.tools{gap:3px}.tools #clear{font-size:10px}.segment button{font-size:10px}.foot{font-size:10px}}
+
+/* 0.04β approved FG CALC palette */
+:root{color-scheme:light;--body:#e5e3df;--number:#faf9f7;--operator:#d1ceca;--erase:#f3c6d4;--enter:#e88eaa;--ink:#414143}
+html,body{background:#d6d4d1;color:var(--ink)}
+main{max-width:440px;background:var(--body);color:var(--ink)}
+header small,.label,.detail,.foot,.hint,.conversion-note,.fx-info,.convert-box .unit,.pair-divider{color:#6c686c}
+.screen{background:#f9f8f5;border-color:#c8c5c1;box-shadow:inset 0 1px 3px #41414312}
+.chars,.result,.converted{color:var(--ink)}
+.char.cursor:before{background:#b44b72}.char.separator{color:#a7a1a3}.answer{border-top-color:#dedbd6}
+button{background:var(--number);color:var(--ink);border-color:#c9c6c3;box-shadow:0 2px 0 #bcb9b6}
+button:active{background:#e6dfe1}button:focus-visible{outline-color:#ba5278}
+.tools button,.op-row button,.fx-info button{background:var(--operator);color:var(--ink);border-color:#c3bfbc}
+.tools #clear,.number-grid .backspace{background:var(--erase);border-color:#dcb0be;color:var(--ink)}
+.enter,.segment button[aria-pressed=true]{background:var(--enter);color:var(--ink);border-color:#d67e9b}
+.enter{box-shadow:0 2px 0 #c37891}.enter:active,.segment button[aria-pressed=true]:active{background:#dd789b;color:var(--ink)}
+.segment{background:#d1ceca;border-color:#c3bfbc}.segment button{color:var(--ink)}
+.convert-box{background:#f0eeeb;border-color:#d3cfcc}.convert-box.active{background:var(--number);border-color:#d67e9b}
+.rate-dialog{background:#f9f8f5;color:var(--ink);border-color:#c8c5c1}.rate-dialog::backdrop{background:#41414366}.rate-dialog input{border-color:#bfbabe}
+@media(min-width:560px){main{height:min(880px,100dvh);box-shadow:0 0 35px #41414320}}
+@media(max-width:480px){body{background:var(--body)}main{max-width:none}}
+@media(max-height:580px){main{min-height:0;gap:4px}.screen{padding:6px;min-height:118px;gap:3px}.keypad{height:48%;min-height:190px;gap:4px}.op-row{flex-basis:28px}.op-row button{font-size:22px}.enter{flex-basis:36px;font-size:20px}.number-grid button{font-size:28px}.number-grid .backspace{font-size:17px}.tools button{height:27px}.answer{min-height:44px}.convert-box .expression{min-height:23px}.convert-box{gap:3px}.convert-box .unit{font-size:12px}.fx-info{gap:3px}.fx-info button{height:20px}.conversion-note{font-size:10px}}
+/* 0.05β: stable hit targets; variable display area with atomic list groups. */
+button:active{transform:none}
+button,.keypad,.tools{touch-action:manipulation}
+.value-group{display:inline-flex;flex:0 0 auto;flex-wrap:wrap;max-width:100%;align-content:flex-start}
+.char.separator{color:#787177}
+main.expanded .keypad{height:44%;min-height:230px;max-height:400px}
+main.expanded .number-grid button{font-size:clamp(27px,8vw,40px)}
+main.expanded .number-grid .backspace{font-size:20px}
+#displayNotice{font-size:10px;line-height:1.2;color:#a04435}
+@media(max-height:650px){main.expanded .keypad{height:43%;min-height:190px}.number-grid button{font-size:32px}}
+@media(max-height:580px){main.expanded .keypad{height:40%;min-height:165px}main.expanded .number-grid button{font-size:24px}.op-row{flex-basis:28px}}
+/* 0.06β: confirmation marker is presentation, not a calculation token. */
+.char.confirmed{flex-basis:1.44em;width:1.44em;color:#d77c9b;font-weight:650;letter-spacing:-.12em;padding-right:.12em}
+.convert.pristine .chars,.convert.pristine .converted{color:#b8b5b5}
+/* 0.07β: compact sound control and alternate average display. */
+.header-right{display:flex;align-items:center;gap:8px}
+#soundToggle{display:grid;place-items:center;width:30px;height:28px;border-radius:6px;background:transparent;box-shadow:none;border:0;color:#414143}
+#soundToggle .sound-slash{display:none}#soundToggle.muted .sound-slash{display:block}#soundToggle.muted .sound-waves{display:none}#soundToggle.muted{color:#898589}
+.result.significant,.detail.significant{color:#b55c7c}
+/* 0.08β: fixed keypad allocation, equal conversion panels and actual visible viewport. */
+html,body{width:100%;overflow-x:hidden;overscroll-behavior:none}
+main{height:var(--app-height,100dvh);min-height:0;max-height:none;gap:clamp(4px,.75dvh,7px);padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+header,.segment,.tools,.foot{flex-shrink:0}
+header{min-height:23px}.screen{flex:1 1 0;min-height:0;overflow:hidden;padding:clamp(6px,1.05dvh,10px);gap:clamp(3px,.65dvh,6px)}
+.screen .label,.answer{flex-shrink:0}
+.answer{min-height:0;padding-top:4px}
+.expression{min-height:0;min-width:0}
+.chars{overflow:visible;min-height:0;max-width:100%}
+.char{flex-shrink:0}
+.keypad{flex:0 0 55%;height:auto;min-height:0;max-height:460px;gap:5px}
+.number-grid{gap:5px}.op-row{flex-basis:clamp(29px,5.3dvh,42px)}.enter{flex-basis:clamp(36px,6.8dvh,55px)}
+.convert{flex:1 1 0;min-height:0}
+.convert-box{min-height:0;overflow:hidden;gap:3px}
+.convert-box .expression{min-height:0}
+.converted{min-height:0;overflow:hidden}
+.fx-info,.conversion-note{flex:0 0 28px;height:28px;min-width:0;display:flex;align-items:center;white-space:nowrap;gap:4px}
+.fx-info{flex-wrap:nowrap;font-size:clamp(10px,2.75vw,12px)}
+.fx-info span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-info button{flex:none;height:25px;padding:0 6px;font-size:11px;white-space:nowrap}
+.fx-info #rateDetails{width:24px;padding:0;font-size:14px}
+.conversion-note{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#fxDetails p{font-size:13px;line-height:1.5}
+#displayNotice{flex-shrink:0}
+.foot{white-space:nowrap;gap:3px;font-size:clamp(8px,2.45vw,11px);min-height:0}
+@media(min-width:560px){main{height:min(880px,var(--app-height,100dvh))}}
+@media(max-height:650px){.keypad{flex-basis:53%}.screen{padding:6px;gap:3px}.tools button{height:28px}.segment button{padding:5px 0}.fx-info,.conversion-note{height:24px;flex-basis:24px}.fx-info button{height:23px}.convert-box{padding:5px}.convert-box.active{padding:4px}}
+@media(max-height:520px){main{gap:3px}.keypad{flex-basis:49%}.screen{padding:5px}.tools button{height:25px}.segment button{padding:3px 0}.foot{font-size:8px}.screen .label{font-size:10px}.convert-box .unit{font-size:11px}.answer .result{line-height:1.05}}
+</style></head>
+<body><main>
+<header><div class="brand"><img src="fg-icon.png" alt=""><span>FG CALC</span></div><div class="header-right"><button type="button" id="soundToggle" aria-label="操作音" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m15 9 6 6m0-6-6 6"/></svg></button><small>0.10</small></div></header>
+<div class="segment" id="modes" role="group" aria-label="計算モード"></div>
+<section class="screen" aria-label="計算画面">
+<div class="label" id="expressionLabel">EXPRESSION</div>
+<div id="editorHome" style="display:contents"><div id="editor" class="expression" tabindex="0" role="textbox" aria-label="演算式" aria-multiline="true"><div id="chars" class="chars"></div><span id="hint" class="hint">数値を入力</span></div></div>
+<div class="convert" id="convert" hidden>
+<div class="convert-box" id="side0" role="button" tabindex="0" aria-label="左側を入力"><div class="unit" id="unit0"></div><div class="converted" id="value0">0</div></div>
+<div class="pair-divider" aria-hidden="true">⇄</div>
+<div class="convert-box" id="side1" role="button" tabindex="0" aria-label="右側を入力"><div class="unit" id="unit1"></div><div class="converted" id="value1">0</div></div>
+</div>
+<div id="fxInfo" class="fx-info" hidden><span id="rateText" aria-live="polite"></span><button id="refreshRate" type="button">更新</button><button id="manualRate" type="button">手入力</button><button id="rateDetails" type="button" aria-label="為替レート詳細">ⓘ</button></div>
+<div class="conversion-note" id="conversionNote" hidden></div>
+<div id="displayNotice" hidden role="status"></div><div class="answer" id="answer"><div class="answer-top"><span class="label" id="answerLabel">ANSWER</span><span class="detail" id="detail"></span></div><div id="result" class="result" aria-live="polite">0</div></div>
+</section>
+<div class="tools" id="tools"><button type="button" data-key="π">π</button><button type="button" data-key="²">x²</button><button type="button" data-key="√">√</button><button type="button" id="clear">CLEAR</button><button type="button" id="left" aria-label="カーソルを左へ">←</button><button type="button" id="right" aria-label="カーソルを右へ">→</button></div>
+<div class="keypad" id="keypad" aria-label="電卓キー"><div class="op-row" id="operators"></div><div class="number-grid" id="numbers"></div><button type="button" class="enter" data-key="ENTER">ENTER ↵</button></div>
+<footer class="foot" id="foot"><span>◁ BS：1文字削除</span><span>CLEAR：全消去</span></footer>
+</main>
+<dialog class="rate-dialog" id="rateDialog"><form id="rateForm"><label for="rateInput">1 USD = 何円？</label><input id="rateInput" inputmode="decimal" autocomplete="off" placeholder="例：150.50"><p id="rateError" role="alert"></p><menu><button type="button" id="cancelRate">取消</button><button type="submit">設定</button></menu></form></dialog>
+<dialog class="rate-dialog" id="fxDetails"><strong>為替レート詳細</strong><p id="rateFull"></p><p>提供元：Frankfurter（参考レート）</p><p>両替手数料は含まれません。実際の取引レートとは異なります。</p><p>営業日の日次更新。取得できない場合は保存済みレートまたは手入力を使用します。</p><menu><button id="closeDetails" type="button">閉じる</button></menu></dialog>
+<script src="math.js?v=010"></script><script src="state.js?v=010"></script><script src="fx.js?v=010"></script><script src="sound.js?v=010"></script><script src="app.js?v=010"></script></body></html>

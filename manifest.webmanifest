@@ -1,0 +1,27 @@
+{
+  "name": "FG CALC",
+  "short_name": "FG CALC",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e5e3df",
+  "theme_color": "#e5e3df",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "fg-icon.png",
+      "sizes": "1254x1254",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}

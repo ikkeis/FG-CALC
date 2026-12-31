@@ -1,0 +1,126 @@
+const $=id=>document.getElementById(id);
+const modes=["CALC","AVE","SUM","HERON","UNIT","FX"],states=Object.fromEntries(modes.map(m=>[m,CalcState.initial(m)]));
+let mode="CALC",repeat=null,storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
+const sound=KeySound.create(storage);
+function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
+$("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
+let record=FX.load(storage),fxStatus=record?"cached":"unavailable",fetching=false;
+const chars=$("chars"),editor=$("editor"),result=$("result"),current=()=>states[mode],rate=()=>record?.rate;
+const ops=["(",")","/","×","−","+"],digits=["7","8","9","4","5","6","1","2","3",".","0","BS"],funcs=["π","²","√"];
+function make(key,parent){let b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=key==="BS"?"◁ BS":key;b.className=parent==="operators"?"operator":key==="BS"?"backspace":"";if(key==="BS")b.setAttribute("aria-label","◁ BS 1文字削除");$(parent).append(b)}
+ops.forEach(k=>make(k,"operators"));digits.forEach(k=>make(k,"numbers"));
+for(let m of modes){let b=document.createElement("button");b.type="button";b.textContent=m;b.dataset.mode=m;b.setAttribute("aria-pressed","false");b.onclick=()=>switchMode(m);$("modes").append(b)}
+function shrink(el,start=39){el.style.fontSize=start+"px";let size=start;while(el.scrollHeight>size*1.35&&size>14){size--;el.style.fontSize=size+"px"}}
+function showResult(){let s=current();$("answerLabel").textContent=({AVE:"AVERAGE",SUM:"SUM",HERON:"AREA"})[mode]||"ANSWER";$("detail").textContent=s.detail;result.textContent=s.result;result.classList.toggle("error",s.error);result.classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);$("detail").classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);result.style.fontSize="";if(!s.error)shrink(result,window.innerHeight<=650?31:39)}
+// Presentation never decides whether an entered character is accepted.
+const main=document.querySelector("main");
+function fit(){
+ const conv=CalcState.converter(mode);
+ $("displayNotice").hidden=true;
+ chars.style.fontSize=(conv?30:36)+"px";
+ let size=conv?30:36;
+ while(chars.scrollHeight>editor.clientHeight+1&&size>10){size--;chars.style.fontSize=size+"px"}
+ const clipped=chars.scrollHeight>editor.clientHeight+1;
+ $("displayNotice").hidden=!clipped;
+ $("displayNotice").textContent=clipped?"表示範囲を超えています（入力・計算は保持）":"";
+}
+function renderChars(s){
+ const frag=document.createDocumentFragment();
+ const list=CalcState.listMode(mode);
+ let group=null;
+ for(let i=0;i<=s.expr.length;i++){
+   if(list&&(!group||s.expr[i-1]==="|")){
+     group=document.createElement("span");group.className="value-group";frag.append(group);
+   }
+   const span=document.createElement("span");
+   span.className="char"+(i===s.pos&&!s.pristine&&!(s.complete&&i===s.expr.length)?" cursor":"")+(i===s.expr.length?" end":"")+(s.expr[i]==="|"?" separator":"");
+   span.textContent=s.expr[i]||"";span.dataset.index=i;
+   if(i===s.expr.length&&CalcState.marker(s,mode)){
+     span.classList.add("confirmed");span.classList.remove("end");
+     span.textContent=CalcState.marker(s,mode);span.setAttribute("aria-label","計算確定");
+   }
+   (list?group:frag).append(span);
+ }
+ chars.replaceChildren(frag);
+}
+function render(){
+ let s=current(),conv=CalcState.converter(mode);
+ $("convert").classList.toggle("pristine",conv&&!!s.pristine);
+ if(conv){let u=mode==="UNIT"?["inch","cm"]:["USD $","JPY ¥"];for(let i=0;i<2;i++){let pane=$("side"+i),val=$("value"+i);$("unit"+i).textContent=u[i];pane.classList.toggle("active",s.side===i);pane.setAttribute("aria-label",u[i]+"を入力");val.hidden=s.side===i;if(s.side===i){if(editor.parentNode!==pane)pane.append(editor)}else{val.textContent=s.result;shrink(val,30);val.style.maxHeight="";const avail=pane.clientHeight-$("unit"+i).offsetHeight-16;let sz=parseInt(val.style.fontSize);while(val.scrollHeight>Math.max(16,avail)&&sz>10){val.style.fontSize=--sz+"px"}}}$("conversionNote").hidden=mode!=="UNIT";$("conversionNote").textContent=s.detail||"1 inch = 2.54 cm";if(mode==="FX")renderRate();}
+ else {if(editor.parentNode!==$("editorHome"))$("editorHome").append(editor);showResult()}
+ renderChars(s);
+ $("hint").hidden=!!s.expr;editor.setAttribute("aria-label",(conv?"変換元 ":CalcState.listMode(mode)?"数値入力 ":"演算式 ")+s.expr+(CalcState.marker(s,mode)?" ||（計算確定）":""));return fit()
+}
+function input(key){
+ const old=current(),next=CalcState.reduce(old,key,mode,rate());
+ if(next===old)return;
+ states[mode]=next;render();
+ sound.play(KeySound.kind(key,mode,next));
+}
+function renderRate(){
+ const full=record?("1 USD = "+record.rate+" JPY · "+record.date+(record.manual?"（手入力）":fxStatus==="offline"?"（保存レート）":"")):"レート未取得";
+ const short=record?(record.rate+"円/USD · "+record.date.slice(5).replace("-","/")+(record.manual?" 手":fxStatus==="offline"?" 保存":"")):"レート未取得";
+ const detail=states.FX.detail;
+ const text=fetching?"取得中…":detail&&record?detail:short;
+ $("rateText").textContent=text;$("rateText").title=full+(detail?" / "+detail:"");
+ $("rateFull").textContent=full+(detail?" ／ "+detail:"");
+ $("refreshRate").disabled=fetching;$("manualRate").disabled=fetching;
+}
+async function refresh(force=false){if(fetching)return;fetching=true;renderRate();let x=await FX.latest(fetch.bind(window),storage,force);record=x.record||record;fxStatus=x.status;fetching=false;states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();if(mode==="FX")render()}
+function switchMode(next){CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+ $("expressionLabel").textContent=({CALC:"EXPRESSION",AVE:"AVE MODE",SUM:"SUM MODE",HERON:"HERON · 3辺長",UNIT:"UNIT CONVERTER",FX:"CURRENCY CONVERTER"})[mode];
+ $("convert").hidden=!conv;$("answer").hidden=conv;$("fxInfo").hidden=mode!=="FX";$("conversionNote").hidden=mode!=="UNIT";
+ for(let b of $("operators").children)b.disabled=list&&!["−","+"].includes(b.dataset.key);
+ for(let b of $("tools").querySelectorAll("[data-key]"))b.disabled=list;
+ $("foot").replaceChildren();for(let t of list?["ENTER：区切り |",mode==="AVE"?"確定後ENTER：通常／有効桁":"連続ENTER：確定 ||"]:conv?["入力側をタッチ","◁ BS：1文字削除"]:["◁ BS：削除・確定解除","ENTER：確定 ||"]){let el=document.createElement("span");el.textContent=t;$("foot").append(el)}
+ if(mode==="FX"){states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();refresh()}render()
+}
+$("clear").onclick=()=>input("CLEAR");
+// Activate at pointer release without moving the button or waiting for a synthetic
+// touch click. Suppress that follow-up click only for pointer-handled activations;
+// keyboard/assistive technology clicks remain supported.
+function bindKeys(container){
+ let pending=null,handled=null;
+ container.addEventListener("pointerdown",e=>{
+   const b=e.target.closest("button[data-key]");
+   if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
+   pending={id:e.pointerId,button:b};handled=null;
+   try{b.setPointerCapture(e.pointerId)}catch{}
+ });
+ container.addEventListener("pointercancel",e=>{if(pending?.id===e.pointerId)pending=null});
+ container.addEventListener("pointerup",e=>{
+   if(pending?.id!==e.pointerId)return;
+   const b=pending.button;pending=null;
+   const r=b.getBoundingClientRect();
+   if(b.disabled||e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)return;
+   handled={button:b,time:performance.now()};
+   input(b.dataset.key);
+ });
+ container.addEventListener("click",e=>{
+   const b=e.target.closest("button[data-key]");
+   if(!b||b.disabled)return;
+   if(e.detail!==0&&handled?.button===b&&performance.now()-handled.time<1200){handled=null;return}
+   input(b.dataset.key);
+ });
+}
+bindKeys($("keypad"));bindKeys($("tools"));
+function choose(n){if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
+for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target))choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
+$("refreshRate").onclick=()=>refresh(true);
+$("manualRate").onclick=()=>{$("rateInput").value=rate()||"";$("rateError").textContent="";$("rateDialog").showModal();$("rateInput").focus();$("rateInput").select()};
+$("cancelRate").onclick=()=>$("rateDialog").close();
+$("rateForm").onsubmit=e=>{e.preventDefault();try{record=FX.manual(storage,$("rateInput").value.trim());fxStatus="manual";states.FX=CalcState.convertLive(states.FX,"FX",rate());$("rateDialog").close();renderRate();render()}catch(e){$("rateError").textContent=e.message}};
+$("rateDetails").onclick=()=>{renderRate();$("fxDetails").showModal()};
+$("closeDetails").onclick=()=>$("fxDetails").close();
+editor.addEventListener("pointerdown",e=>{
+ e.preventDefault();if(current().pristine)return;
+ const rects=[...chars.querySelectorAll(".char")].map(el=>{
+   const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,index:+el.dataset.index,terminal:el.classList.contains("end")||el.classList.contains("confirmed")};
+ });
+ const best=CalcState.hitTest(rects,e.clientX,e.clientY,current().expr.length);
+ states[mode]=CalcState.cursor(current(),best);render();
+});
+for(const [id,key] of [["left","LEFT"],["right","RIGHT"]]){let timer,held=false,b=$(id);b.addEventListener("pointerdown",e=>{held=false;try{b.setPointerCapture(e.pointerId)}catch{};timer=setTimeout(()=>{held=true;input(key);repeat=setInterval(()=>input(key),85)},350)});function stop(){clearTimeout(timer);clearInterval(repeat)}b.addEventListener("pointerup",stop);b.addEventListener("pointercancel",stop);b.addEventListener("click",()=>{if(!held)input(key);held=false})}
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||$("rateDialog").open||$("fxDetails").open||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
+function resize(){const vv=window.visualViewport;const h=vv&&Math.abs(vv.scale-1)<.02?Math.min(vv.height,window.innerHeight):window.innerHeight;main.style.setProperty("--app-height",Math.round(h)+"px");render()}
+window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!$("rateDialog").open)resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});switchMode("CALC");resize();

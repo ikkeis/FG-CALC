@@ -21,10 +21,11 @@ function enterMode(states,previous,next,rate){
 function marker(s,mode){return s.complete&&!converter(mode)?"||":""}
 function cursor(s,pos){
  if(s.pristine)return s;
- return {...s,appendReady:false,editing:true,edited:false,pos:Math.max(0,Math.min(s.expr.length,pos))};
+ if(!Number.isFinite(pos))return s;
+ return {...s,appendReady:false,editing:true,edited:false,pos:Math.max(0,Math.min(s.expr.length,Math.trunc(pos)))};
 }
 function hitTest(rects,x,y,length){
- if(!rects.length)return 0;
+ if(!rects.length)return null;
  const distance=r=>Math.max(r.top-y,0,y-r.bottom);
  const closest=rects.reduce((a,b)=>distance(b)<distance(a)||distance(b)===distance(a)&&Math.abs(y-(b.top+b.bottom)/2)<Math.abs(y-(a.top+a.bottom)/2)?b:a);
  const row=rects.filter(r=>Math.abs((r.top+r.bottom)/2-(closest.top+closest.bottom)/2)<Math.max(1,(closest.bottom-closest.top)/3)).sort((a,b)=>a.left-b.left);
@@ -33,6 +34,23 @@ function hitTest(rects,x,y,length){
    if(x<=r.right)return Math.min(length,r.index+(r.terminal?0:Number(x>=(r.left+r.right)/2)));
  }
  const last=row[row.length-1];return Math.min(length,last.index+(last.terminal?0:1));
+}
+// Clipboard input is atomic: reject malformed values without altering the expression.
+function normalizePaste(text){
+ const n=String(text??"").trim().normalize("NFKC").replace(/[−－]/g,"-");
+ if(n.length>4096||!/^[-+]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(n))return null;
+ return n.replace(/,/g,"").replace(/-/g,"−");
+}
+function pasteNumber(s,text,mode,rate){
+ const value=normalizePaste(text);if(value===null)return s;
+ if(converter(mode)&&s.pristine)s={...s,expr:"",pos:0,pristine:false};
+ if((mode==="AVE"||mode==="SUM")&&(s.appendReady||(s.complete&&!s.editing))&&s.pos===s.expr.length&&!s.expr.endsWith("|"))s={...s,expr:s.expr+"|",pos:s.pos+1};
+ const out=dirty({...s,expr:s.expr.slice(0,s.pos)+value+s.expr.slice(s.pos),pos:s.pos+value.length,edited:!!s.editing});
+ return converter(mode)?convertLive(out,mode,rate):out;
+}
+function copyValue(s,mode){
+ if(!s||!s.expr||s.error||(!converter(mode)&&!s.complete)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s.result))return null;
+ return s.result;
 }
 function keyFromKeyboard(key){const map={"*":"×","-":"−","Enter":"ENTER","=":"ENTER","Backspace":"BS","Escape":"CLEAR","ArrowLeft":"LEFT","ArrowRight":"RIGHT","p":"π","P":"π","^":"²","r":"√","R":"√"};return map[key]||key}
 function reduce(s,key,mode,rate){
@@ -72,5 +90,5 @@ function reduce(s,key,mode,rate){
  return converter(mode)?convertLive(out,mode,rate):out
 }
 function side(s,n){if(n===s.side)return s;return {...empty(),side:n}}
-const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
+const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest,normalizePaste,pasteNumber,copyValue};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
 })(globalThis);

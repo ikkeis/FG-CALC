@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const modes=["CALC","AVE","SUM","HERON","UNIT","FX"],states=Object.fromEntries(modes.map(m=>[m,CalcState.initial(m)]));
-let mode="CALC",repeat=null,storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
+let mode="CALC",storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
 const sound=KeySound.create(storage);
 function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
 $("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
@@ -11,7 +11,7 @@ function make(key,parent){let b=document.createElement("button");b.type="button"
 ops.forEach(k=>make(k,"operators"));digits.forEach(k=>make(k,"numbers"));
 for(let m of modes){let b=document.createElement("button");b.type="button";b.textContent=m;b.dataset.mode=m;b.setAttribute("aria-pressed","false");b.onclick=()=>switchMode(m);$("modes").append(b)}
 function shrink(el,start=39){el.style.fontSize=start+"px";let size=start;while(el.scrollHeight>size*1.35&&size>14){size--;el.style.fontSize=size+"px"}}
-function showResult(){let s=current();$("answerLabel").textContent=({AVE:"AVERAGE",SUM:"SUM",HERON:"AREA"})[mode]||"ANSWER";$("detail").textContent=s.detail;result.textContent=s.result;result.classList.toggle("error",s.error);result.classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);$("detail").classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);result.style.fontSize="";if(!s.error)shrink(result,window.innerHeight<=650?31:39)}
+function showResult(){let s=current();$("answerLabel").textContent=({AVE:"AVERAGE",SUM:"SUM",HERON:"AREA"})[mode]||"ANSWER";$("detail").textContent=s.detail;result.textContent=s.result;result.setAttribute("aria-label", "計算結果 "+s.result+"（コピー）");result.classList.toggle("error",s.error);result.classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);$("detail").classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);result.style.fontSize="";if(!s.error)shrink(result,window.innerHeight<=650?31:39)}
 // Presentation never decides whether an entered character is accepted.
 const main=document.querySelector("main");
 function fit(){
@@ -51,7 +51,8 @@ function render(){
  renderChars(s);
  $("hint").hidden=!!s.expr;editor.setAttribute("aria-label",(conv?"変換元 ":CalcState.listMode(mode)?"数値入力 ":"演算式 ")+s.expr+(CalcState.marker(s,mode)?" ||（計算確定）":""));return fit()
 }
-function input(key){
+function input(key,fromArrow=false){
+ if(!fromArrow)stopArrow();
  const old=current(),next=CalcState.reduce(old,key,mode,rate());
  if(next===old)return;
  states[mode]=next;render();
@@ -67,7 +68,7 @@ function renderRate(){
  $("refreshRate").disabled=fetching;$("manualRate").disabled=fetching;
 }
 async function refresh(force=false){if(fetching)return;fetching=true;renderRate();let x=await FX.latest(fetch.bind(window),storage,force);record=x.record||record;fxStatus=x.status;fetching=false;states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();if(mode==="FX")render()}
-function switchMode(next){CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+function switchMode(next){stopArrow();cancelEditorGesture();CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
  $("expressionLabel").textContent=({CALC:"EXPRESSION",AVE:"AVE MODE",SUM:"SUM MODE",HERON:"HERON · 3辺長",UNIT:"UNIT CONVERTER",FX:"CURRENCY CONVERTER"})[mode];
  $("convert").hidden=!conv;$("answer").hidden=conv;$("fxInfo").hidden=mode!=="FX";$("conversionNote").hidden=mode!=="UNIT";
  for(let b of $("operators").children)b.disabled=list&&!["−","+"].includes(b.dataset.key);
@@ -104,23 +105,92 @@ function bindKeys(container){
  });
 }
 bindKeys($("keypad"));bindKeys($("tools"));
-function choose(n){if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
-for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target))choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
+function choose(n){stopArrow();cancelEditorGesture();if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
+for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target)&&performance.now()>editorHeldUntil)choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
 $("refreshRate").onclick=()=>refresh(true);
 $("manualRate").onclick=()=>{$("rateInput").value=rate()||"";$("rateError").textContent="";$("rateDialog").showModal();$("rateInput").focus();$("rateInput").select()};
 $("cancelRate").onclick=()=>$("rateDialog").close();
 $("rateForm").onsubmit=e=>{e.preventDefault();try{record=FX.manual(storage,$("rateInput").value.trim());fxStatus="manual";states.FX=CalcState.convertLive(states.FX,"FX",rate());$("rateDialog").close();renderRate();render()}catch(e){$("rateError").textContent=e.message}};
 $("rateDetails").onclick=()=>{renderRate();$("fxDetails").showModal()};
 $("closeDetails").onclick=()=>$("fxDetails").close();
-editor.addEventListener("pointerdown",e=>{
- e.preventDefault();if(current().pristine)return;
- const rects=[...chars.querySelectorAll(".char")].map(el=>{
-   const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,index:+el.dataset.index,terminal:el.classList.contains("end")||el.classList.contains("confirmed")};
- });
- const best=CalcState.hitTest(rects,e.clientX,e.clientY,current().expr.length);
- states[mode]=CalcState.cursor(current(),best);render();
+// Clipboard feedback is overlaid, not added to the keypad layout.
+let toastTimer;function toast(text){const el=$("clipToast");el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},1400)}
+function nativeCopy(value){
+ const t=$("copyText");t.value=value;$("copyDialog").showModal();t.focus();t.select();
+ try{if(document.execCommand("copy")){$("copyDialog").close();toast("COPIED");return}}catch{}
+}
+async function copyAnswer(){
+ const value=CalcState.copyValue(current(),mode);if(value===null){toast("確定した数値がありません");return}
+ stopArrow();
+ try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);toast("COPIED")}catch{nativeCopy(value)}
+}
+result.addEventListener("click",copyAnswer);
+result.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();copyAnswer()}});
+$("closeCopy").onclick=()=>$("copyDialog").close();
+let pasteTarget=null;
+function insertNumber(text,snapshotMode=mode,snapshot=current()){
+ if(mode!==snapshotMode||current()!==snapshot){toast("入力位置が変わりました。もう一度操作してください");return false}
+ const value=CalcState.normalizePaste(text);if(value===null){toast("数値をペーストしてください");return false}
+ stopArrow();states[mode]=CalcState.pasteNumber(snapshot,text,mode,rate());render();toast("PASTED");return true
+}
+function openPasteDialog(m,s){pasteTarget={mode:m,state:s};$("pasteText").value="";$("pasteError").textContent="";$("pasteDialog").showModal();$("pasteText").focus()}
+async function requestPaste(){
+ const m=mode,s=current();
+ try{if(!navigator.clipboard?.readText)throw Error();const text=await navigator.clipboard.readText();if(CalcState.normalizePaste(text)!==null){insertNumber(text,m,s);return}}catch{}
+ if(mode===m&&current()===s)openPasteDialog(m,s)
+}
+$("pasteForm").onsubmit=e=>{e.preventDefault();if(CalcState.normalizePaste($("pasteText").value)===null){$("pasteError").textContent="数値を入力・ペーストしてください";return}if(pasteTarget)insertNumber($("pasteText").value,pasteTarget.mode,pasteTarget.state);$("pasteDialog").close()};
+$("cancelPaste").onclick=()=>$("pasteDialog").close();
+$("pasteDialog").addEventListener("close",()=>{pasteTarget=null});
+document.addEventListener("paste",e=>{
+ if(e.target.matches("input,textarea,[contenteditable=true]")||document.querySelector("dialog[open]"))return;
+ const text=e.clipboardData?.getData("text/plain");if(text===undefined)return;e.preventDefault();insertNumber(text)
 });
-for(const [id,key] of [["left","LEFT"],["right","RIGHT"]]){let timer,held=false,b=$(id);b.addEventListener("pointerdown",e=>{held=false;try{b.setPointerCapture(e.pointerId)}catch{};timer=setTimeout(()=>{held=true;input(key);repeat=setInterval(()=>input(key),85)},350)});function stop(){clearTimeout(timer);clearInterval(repeat)}b.addEventListener("pointerup",stop);b.addEventListener("pointercancel",stop);b.addEventListener("click",()=>{if(!held)input(key);held=false})}
-document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||$("rateDialog").open||$("fxDetails").open||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
+// Resolve the cursor only on a completed tap. Long press keeps the current insertion point.
+let editorGesture=null,editorHeldUntil=0;
+function cancelEditorGesture(){editorGesture=null}
+function pickCursor(x,y){
+ const rects=[...chars.querySelectorAll(".char")].map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,index:+el.dataset.index,terminal:el.classList.contains("end")||el.classList.contains("confirmed")}}).filter(r=>r.right>r.left&&r.bottom>r.top);
+ const pos=CalcState.hitTest(rects,x,y,current().expr.length);
+ if(pos!==null){states[mode]=CalcState.cursor(current(),pos);render()}
+}
+editor.addEventListener("pointerdown",e=>{
+ if(!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();
+ editorGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),mode};
+ try{editor.setPointerCapture(e.pointerId)}catch{}
+});
+editor.addEventListener("pointermove",e=>{if(editorGesture?.id===e.pointerId&&Math.hypot(e.clientX-editorGesture.x,e.clientY-editorGesture.y)>12)cancelEditorGesture()});
+editor.addEventListener("pointerup",e=>{
+ const g=editorGesture;if(!g||g.id!==e.pointerId)return;cancelEditorGesture();
+ if(g.mode!==mode||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12)return;
+ if(performance.now()-g.time>=450){editorHeldUntil=performance.now()+700;requestPaste();return}
+ pickCursor(e.clientX,e.clientY);editor.focus({preventScroll:true})
+});
+editor.addEventListener("contextmenu",e=>e.preventDefault());
+for(const event of ["pointercancel","lostpointercapture"])editor.addEventListener(event,e=>{if(editorGesture?.id===e.pointerId)cancelEditorGesture()});
+// One owner for arrow repeat. No shared orphan interval and no repeat after interruption.
+let arrow=null,arrowClick=null;
+function stopArrow(){if(!arrow)return;clearTimeout(arrow.timer);arrow=null}
+function arrowStep(g){if(arrow!==g)return;const before=current().pos;input(g.key,true);if(current().pos===before)return;g.timer=setTimeout(()=>arrowStep(g),85)}
+for(const [id,key] of [["left","LEFT"],["right","RIGHT"]]){
+ const b=$(id);
+ b.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();cancelEditorGesture();arrowClick=null;const g={id:e.pointerId,b,key,held:false,timer:null};arrow=g;try{b.setPointerCapture(e.pointerId)}catch{};g.timer=setTimeout(()=>{if(arrow!==g)return;g.held=true;arrowStep(g)},350)});
+ b.addEventListener("pointerup",e=>{const g=arrow;if(!g||g.id!==e.pointerId||g.b!==b)return;stopArrow();arrowClick={b,time:performance.now()};if(!g.held)input(key,true)});
+ for(const event of ["pointercancel","lostpointercapture","pointerleave"])b.addEventListener(event,e=>{if(arrow?.id===e.pointerId&&arrow.b===b&&(event!=="pointerleave"||!b.hasPointerCapture(e.pointerId)))stopArrow()});
+ b.addEventListener("click",e=>{if(arrowClick?.b===b&&performance.now()-arrowClick.time<1000){arrowClick=null;return}if(e.detail===0)input(key,true)});
+}
+window.addEventListener("pointerup",e=>{if(arrow?.id===e.pointerId)stopArrow();if(editorGesture?.id===e.pointerId)cancelEditorGesture()});
+window.addEventListener("pointercancel",()=>{stopArrow();cancelEditorGesture()});
+for(const event of ["blur","pagehide"])window.addEventListener(event,()=>{stopArrow();cancelEditorGesture()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopArrow();cancelEditorGesture()}});
+// Conversion output long-press copies; ordinary tap continues to select the input side.
+for(let i=0;i<2;i++){
+ const val=$("value"+i);let g=null,suppress=false;
+ val.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};suppress=false;try{val.setPointerCapture(e.pointerId)}catch{}});
+ val.addEventListener("pointerup",e=>{if(g?.id===e.pointerId&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=12&&performance.now()-g.t>=450){suppress=true;copyAnswer()}g=null});
+ val.addEventListener("pointercancel",()=>{g=null});val.addEventListener("contextmenu",e=>e.preventDefault());
+ val.addEventListener("click",e=>{if(suppress){e.stopPropagation();suppress=false}});
+}
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||document.querySelector("dialog[open]")||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
 function resize(){const vv=window.visualViewport;const h=vv&&Math.abs(vv.scale-1)<.02?Math.min(vv.height,window.innerHeight):window.innerHeight;main.style.setProperty("--app-height",Math.round(h)+"px");render()}
-window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!$("rateDialog").open)resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});switchMode("CALC");resize();
+window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});switchMode("CALC");resize();

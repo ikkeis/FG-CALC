@@ -41,12 +41,26 @@ function normalizePaste(text){
  if(n.length>4096||!/^[-+]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(n))return null;
  return n.replace(/,/g,"").replace(/-/g,"−");
 }
+// Validate the candidate item, not merely the preceding character. Empty
+// and incomplete numeric items remain editable; completed ones are checked at ENTER.
+function listCandidate(expr,mode){
+ if(!listMode(mode))return true;
+ const items=expr.split("|");
+ if(mode==="HERON"&&(items.length>4||(items.length===4&&items[3]!=="")))return false;
+ return items.every(v=>(mode==="HERON"?/^(?:\d*(?:\.\d*)?)$/:/^[+−-]?(?:\d*(?:\.\d*)?)$/).test(v));
+}
+function insert(s,value,mode,rate){
+ const original=s;
+ if(converter(mode)&&s.pristine)s={...s,expr:"",pos:0,pristine:false};
+ if((mode==="AVE"||mode==="SUM")&&(s.appendReady||(s.complete&&!s.editing))&&s.pos===s.expr.length&&value!=="|"&&!s.expr.endsWith("|"))s={...s,expr:s.expr+"|",pos:s.pos+1};
+ const expr=s.expr.slice(0,s.pos)+value+s.expr.slice(s.pos);
+ if(!listCandidate(expr,mode))return original;
+ const out=dirty({...s,expr,pos:s.pos+value.length,edited:!!s.editing&&value!=="|"});
+ return converter(mode)?convertLive(out,mode,rate):out;
+}
 function pasteNumber(s,text,mode,rate){
  const value=normalizePaste(text);if(value===null)return s;
- if(converter(mode)&&s.pristine)s={...s,expr:"",pos:0,pristine:false};
- if((mode==="AVE"||mode==="SUM")&&(s.appendReady||(s.complete&&!s.editing))&&s.pos===s.expr.length&&!s.expr.endsWith("|"))s={...s,expr:s.expr+"|",pos:s.pos+1};
- const out=dirty({...s,expr:s.expr.slice(0,s.pos)+value+s.expr.slice(s.pos),pos:s.pos+value.length,edited:!!s.editing});
- return converter(mode)?convertLive(out,mode,rate):out;
+ return insert(s,value,mode,rate);
 }
 function copyValue(s,mode){
  if(!s||!s.expr||s.error||(!converter(mode)&&!s.complete)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s.result))return null;
@@ -80,15 +94,29 @@ function reduce(s,key,mode,rate){
  if(!/^[0-9.()+−×/|π²√]$/.test(key))return s;
  if(listMode(mode)&&!/^[0-9.−+|]$/.test(key))return s;
  if(!listMode(mode)&&key==="|")return s;
- if(converter(mode)&&s.pristine)s={...s,expr:"",pos:0,pristine:false};
- // After removing a completed list marker, a new value is a new item,
- // unless the cursor was explicitly moved to edit the existing number.
- if((mode==="AVE"||mode==="SUM")&&(s.appendReady||(s.complete&&!s.editing))&&s.pos===s.expr.length&&key!=="|"&&!s.expr.endsWith("|")){
-   s={...s,expr:s.expr+"|",pos:s.pos+1};
- }
- let out=dirty({...s,expr:s.expr.slice(0,s.pos)+key+s.expr.slice(s.pos),pos:s.pos+1,edited:!!s.editing&&key!=="|"});
- return converter(mode)?convertLive(out,mode,rate):out
+ return insert(s,key,mode,rate);
 }
 function side(s,n){if(n===s.side)return s;return {...empty(),side:n}}
-const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest,normalizePaste,pasteNumber,copyValue};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
+const MODES=["CALC","AVE","SUM","HERON","UNIT","FX"],SESSION_KEY="fgcalc-work-v014";
+function saveWork(storage,mode,states){
+ try{storage.setItem(SESSION_KEY,JSON.stringify({mode,states}));return true}catch{return false}
+}
+function loadWork(storage,rate){
+ const defaults=()=>({mode:"CALC",states:Object.fromEntries(MODES.map(m=>[m,initial(m,rate)]))});
+ const out=defaults();
+ try{
+  const x=JSON.parse(storage.getItem(SESSION_KEY));
+  if(!x||!MODES.includes(x.mode)||!x.states)return out;
+  for(const m of MODES){
+   const a=x.states[m];
+   if(!a||typeof a.expr!=="string"||a.expr.length>100000||!Number.isInteger(a.pos)||a.pos<0||a.pos>a.expr.length||typeof a.result!=="string"||typeof a.detail!=="string"||![0,1].includes(a.side)||!(listMode(m)?/^[0-9.+−|]*$/:/^[0-9.()+−×/π²√]*$/).test(a.expr))continue;
+   const st={...empty(),expr:a.expr,pos:a.pos,result:a.result,detail:a.detail,side:a.side};
+   for(const k of ["error","complete","editing","edited","significant","appendReady","pristine"])st[k]=a[k]===true;
+   out.states[m]=converter(m)?convertLive(st,m,rate):st;
+  }
+  out.mode=x.mode;
+ }catch{}
+ return out;
+}
+const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest,normalizePaste,pasteNumber,copyValue,saveWork,loadWork,SESSION_KEY};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
 })(globalThis);

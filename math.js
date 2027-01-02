@@ -16,7 +16,11 @@ function parse(raw){let s=normalize(raw),i=0;
  let m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error("演算式を確認してください");i+=m[0].length;return decimal(m[0])}
  function power(){let a=primary();while(s[i]==="²"){i++;a=op(a,a,"*")}return a}
  function unary(){if(s[i]==="+"){i++;return unary()}if(s[i]==="-"){i++;let a=unary();return rat(-a.n,a.d)}return power()}
- function product(){let a=unary();while(s[i]==="*"||s[i]==="/"||["(","π","√"].includes(s[i])){let k=["(","π","√"].includes(s[i])?"*":s[i++];a=op(a,unary(),k)}return a}
+ // Adjacent completed atoms have the same precedence as explicit multiplication.
+ // Numbers are consumed as a whole by primary(); a remaining digit can only
+ // start a new atom after π, a closing parenthesis or a postfix square.
+ function implicit(){return ["(","π","√"].includes(s[i]) || (i<s.length && /[0-9.]/.test(s[i]) && /[π)²]/.test(s[i-1]||""))}
+ function product(){let a=unary();while(s[i]==="*"||s[i]==="/"||implicit()){let k=implicit()?"*":s[i++];a=op(a,unary(),k)}return a}
  function sum(){let a=product();while(s[i]==="+"||s[i]==="-"){let k=s[i++];a=op(a,product(),k)}return a}
  let a=sum();if(i!==s.length)throw Error("演算式を確認してください");return a
 }

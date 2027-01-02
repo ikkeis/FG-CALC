@@ -1,10 +1,18 @@
 const $=id=>document.getElementById(id);
-const modes=["CALC","AVE","SUM","HERON","UNIT","FX"],states=Object.fromEntries(modes.map(m=>[m,CalcState.initial(m)]));
-let mode="CALC",storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
+const modes=["CALC","AVE","SUM","HERON","UNIT","FX"];
+let storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
 const sound=KeySound.create(storage);
 function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
 $("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
 let record=FX.load(storage),fxStatus=record?"cached":"unavailable",fetching=false;
+const restored=CalcState.loadWork(storage,record?.rate),states=restored.states;
+let mode=restored.mode;
+let lastSaved=null;
+function saveWork(){
+ const value=JSON.stringify({mode,states});if(value===lastSaved)return true;
+ const ok=CalcState.saveWork(storage,mode,states);if(ok)lastSaved=value;return ok
+}
+window.fgSaveWork=saveWork;
 const chars=$("chars"),editor=$("editor"),result=$("result"),current=()=>states[mode],rate=()=>record?.rate;
 const ops=["(",")","/","×","−","+"],digits=["7","8","9","4","5","6","1","2","3",".","0","BS"],funcs=["π","²","√"];
 function make(key,parent){let b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=key==="BS"?"◁ BS":key;b.className=parent==="operators"?"operator":key==="BS"?"backspace":"";if(key==="BS")b.setAttribute("aria-label","◁ BS 1文字削除");$(parent).append(b)}
@@ -49,10 +57,12 @@ function render(){
  if(conv){let u=mode==="UNIT"?["inch","cm"]:["USD $","JPY ¥"];for(let i=0;i<2;i++){let pane=$("side"+i),val=$("value"+i);$("unit"+i).textContent=u[i];pane.classList.toggle("active",s.side===i);pane.setAttribute("aria-label",u[i]+"を入力");val.hidden=s.side===i;if(s.side===i){if(editor.parentNode!==pane)pane.append(editor)}else{val.textContent=s.result;shrink(val,30);val.style.maxHeight="";const avail=pane.clientHeight-$("unit"+i).offsetHeight-16;let sz=parseInt(val.style.fontSize);while(val.scrollHeight>Math.max(16,avail)&&sz>10){val.style.fontSize=--sz+"px"}}}$("conversionNote").hidden=mode!=="UNIT";$("conversionNote").textContent=s.detail||"1 inch = 2.54 cm";if(mode==="FX")renderRate();}
  else {if(editor.parentNode!==$("editorHome"))$("editorHome").append(editor);showResult()}
  renderChars(s);
- $("hint").hidden=!!s.expr;editor.setAttribute("aria-label",(conv?"変換元 ":CalcState.listMode(mode)?"数値入力 ":"演算式 ")+s.expr+(CalcState.marker(s,mode)?" ||（計算確定）":""));return fit()
+ $("hint").hidden=!!s.expr;editor.setAttribute("aria-label",(conv?"変換元 ":CalcState.listMode(mode)?"数値入力 ":"演算式 ")+s.expr+(CalcState.marker(s,mode)?" ||（計算確定）":""));if(CalcState.listMode(mode))for(const b of $("operators").children)if(["+","−"].includes(b.dataset.key))b.disabled=CalcState.reduce(s,b.dataset.key,mode,rate())===s;
+ saveWork();return fit()
 }
 function input(key,fromArrow=false){
  if(!fromArrow)stopArrow();
+ closePasteInline();
  const old=current(),next=CalcState.reduce(old,key,mode,rate());
  if(next===old)return;
  states[mode]=next;render();
@@ -68,10 +78,10 @@ function renderRate(){
  $("refreshRate").disabled=fetching;$("manualRate").disabled=fetching;
 }
 async function refresh(force=false){if(fetching)return;fetching=true;renderRate();let x=await FX.latest(fetch.bind(window),storage,force);record=x.record||record;fxStatus=x.status;fetching=false;states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();if(mode==="FX")render()}
-function switchMode(next){stopArrow();cancelEditorGesture();CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+function switchMode(next){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
  $("expressionLabel").textContent=({CALC:"EXPRESSION",AVE:"AVE MODE",SUM:"SUM MODE",HERON:"HERON · 3辺長",UNIT:"UNIT CONVERTER",FX:"CURRENCY CONVERTER"})[mode];
  $("convert").hidden=!conv;$("answer").hidden=conv;$("fxInfo").hidden=mode!=="FX";$("conversionNote").hidden=mode!=="UNIT";
- for(let b of $("operators").children)b.disabled=list&&!["−","+"].includes(b.dataset.key);
+ for(let b of $("operators").children)b.disabled=list&&(mode==="HERON"||!["−","+"].includes(b.dataset.key));
  for(let b of $("tools").querySelectorAll("[data-key]"))b.disabled=list;
  $("foot").replaceChildren();for(let t of list?["ENTER：区切り |",mode==="AVE"?"確定後ENTER：通常／有効桁":"連続ENTER：確定 ||"]:conv?["入力側をタッチ","◁ BS：1文字削除"]:["◁ BS：削除・確定解除","ENTER：確定 ||"]){let el=document.createElement("span");el.textContent=t;$("foot").append(el)}
  if(mode==="FX"){states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();refresh()}render()
@@ -105,7 +115,7 @@ function bindKeys(container){
  });
 }
 bindKeys($("keypad"));bindKeys($("tools"));
-function choose(n){stopArrow();cancelEditorGesture();if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
+function choose(n){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
 for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target)&&performance.now()>editorHeldUntil)choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
 $("refreshRate").onclick=()=>refresh(true);
 $("manualRate").onclick=()=>{$("rateInput").value=rate()||"";$("rateError").textContent="";$("rateDialog").showModal();$("rateInput").focus();$("rateInput").select()};
@@ -127,26 +137,55 @@ async function copyAnswer(){
 result.addEventListener("click",copyAnswer);
 result.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();copyAnswer()}});
 $("closeCopy").onclick=()=>$("copyDialog").close();
-let pasteTarget=null;
+// Direct read on the second tap; if iOS denies access, a native input
+// appears in the editor itself. No custom modal or forced second dialog.
+let pasteTarget=null,pasteSerial=0,lastTap=null;
+const pasteNative=$("pasteNative"),pasteInline=$("pasteInline");
+function closePasteInline(){
+ pasteSerial++;pasteTarget=null;pasteInline.hidden=true;pasteNative.value="";
+}
 function insertNumber(text,snapshotMode=mode,snapshot=current()){
- if(mode!==snapshotMode||current()!==snapshot){toast("入力位置が変わりました。もう一度操作してください");return false}
+ if(mode!==snapshotMode||current()!==snapshot){toast("入力位置が変わりました");return false}
  const value=CalcState.normalizePaste(text);if(value===null){toast("数値をペーストしてください");return false}
- stopArrow();states[mode]=CalcState.pasteNumber(snapshot,text,mode,rate());render();toast("PASTED");return true
+ const next=CalcState.pasteNumber(snapshot,text,mode,rate());
+ if(next===snapshot){toast("この位置には入力できません");return false}
+ stopArrow();closePasteInline();states[mode]=next;render();toast("PASTED");return true
 }
-function openPasteDialog(m,s){pasteTarget={mode:m,state:s};$("pasteText").value="";$("pasteError").textContent="";$("pasteDialog").showModal();$("pasteText").focus()}
+function showPasteInline(target){
+ if(mode!==target.mode||current()!==target.state||target.serial!==pasteSerial)return;
+ pasteTarget=target;pasteNative.value="";pasteInline.hidden=false;
+ try{pasteNative.focus({preventScroll:true})}catch{pasteNative.focus()}
+}
 async function requestPaste(){
- const m=mode,s=current();
- try{if(!navigator.clipboard?.readText)throw Error();const text=await navigator.clipboard.readText();if(CalcState.normalizePaste(text)!==null){insertNumber(text,m,s);return}}catch{}
- if(mode===m&&current()===s)openPasteDialog(m,s)
+ const target={mode,state:current(),serial:++pasteSerial};
+ // Call readText immediately within the activating pointer event.
+ try{
+   if(!navigator.clipboard?.readText)throw Error();
+   const text=await navigator.clipboard.readText();
+   if(target.serial!==pasteSerial||mode!==target.mode||current()!==target.state)return;
+   if(CalcState.normalizePaste(text)!==null){insertNumber(text,target.mode,target.state);return}
+   // An actual nonnumeric clipboard value is not a permissions failure.
+   if(text){toast("数値をペーストしてください");return}
+ }catch{}
+ showPasteInline(target)
 }
-$("pasteForm").onsubmit=e=>{e.preventDefault();if(CalcState.normalizePaste($("pasteText").value)===null){$("pasteError").textContent="数値を入力・ペーストしてください";return}if(pasteTarget)insertNumber($("pasteText").value,pasteTarget.mode,pasteTarget.state);$("pasteDialog").close()};
-$("cancelPaste").onclick=()=>$("pasteDialog").close();
-$("pasteDialog").addEventListener("close",()=>{pasteTarget=null});
+$("pasteDismiss").onclick=e=>{e.stopPropagation();closePasteInline();editor.focus({preventScroll:true})};
+pasteNative.addEventListener("paste",e=>{
+ const text=e.clipboardData?.getData("text/plain");if(!text||!pasteTarget)return;
+ e.preventDefault();insertNumber(text,pasteTarget.mode,pasteTarget.state)
+});
+pasteNative.addEventListener("input",()=>{
+ if(!pasteTarget||!pasteNative.value)return;
+ const t=pasteTarget;if(!insertNumber(pasteNative.value,t.mode,t.state))pasteNative.value="";
+});
+pasteNative.addEventListener("click",e=>e.stopPropagation());
+pasteNative.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closePasteInline();editor.focus({preventScroll:true})}});
 document.addEventListener("paste",e=>{
  if(e.target.matches("input,textarea,[contenteditable=true]")||document.querySelector("dialog[open]"))return;
  const text=e.clipboardData?.getData("text/plain");if(text===undefined)return;e.preventDefault();insertNumber(text)
 });
-// Resolve the cursor only on a completed tap. Long press keeps the current insertion point.
+// Resolve the cursor on the first completed tap. A nearby second tap pastes,
+// without moving the selected cursor again. Long presses never paste.
 let editorGesture=null,editorHeldUntil=0;
 function cancelEditorGesture(){editorGesture=null}
 function pickCursor(x,y){
@@ -155,19 +194,25 @@ function pickCursor(x,y){
  if(pos!==null){states[mode]=CalcState.cursor(current(),pos);render()}
 }
 editor.addEventListener("pointerdown",e=>{
- if(!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();
+ if(pasteInline.contains(e.target)||!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();
  editorGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),mode};
  try{editor.setPointerCapture(e.pointerId)}catch{}
 });
-editor.addEventListener("pointermove",e=>{if(editorGesture?.id===e.pointerId&&Math.hypot(e.clientX-editorGesture.x,e.clientY-editorGesture.y)>12)cancelEditorGesture()});
+editor.addEventListener("pointermove",e=>{if(editorGesture?.id===e.pointerId&&Math.hypot(e.clientX-editorGesture.x,e.clientY-editorGesture.y)>12){cancelEditorGesture();lastTap=null}});
 editor.addEventListener("pointerup",e=>{
  const g=editorGesture;if(!g||g.id!==e.pointerId)return;cancelEditorGesture();
- if(g.mode!==mode||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12)return;
- if(performance.now()-g.time>=450){editorHeldUntil=performance.now()+700;requestPaste();return}
- pickCursor(e.clientX,e.clientY);editor.focus({preventScroll:true})
+ const now=performance.now();
+ if(g.mode!==mode||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12||now-g.time>=450){lastTap=null;return}
+ if(lastTap&&lastTap.mode===mode&&lastTap.state===current()&&now-lastTap.time<=330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=24){
+   lastTap=null;editorHeldUntil=now+700;requestPaste();return
+ }
+ closePasteInline();pickCursor(e.clientX,e.clientY);editor.focus({preventScroll:true});
+ lastTap={time:now,x:e.clientX,y:e.clientY,mode,state:current()}
 });
-editor.addEventListener("contextmenu",e=>e.preventDefault());
-for(const event of ["pointercancel","lostpointercapture"])editor.addEventListener(event,e=>{if(editorGesture?.id===e.pointerId)cancelEditorGesture()});
+editor.addEventListener("contextmenu",e=>{if(!pasteInline.contains(e.target))e.preventDefault()});
+for(const event of ["pointercancel","lostpointercapture"])editor.addEventListener(event,e=>{if(editorGesture?.id===e.pointerId){cancelEditorGesture();lastTap=null}});
+// Keep native menus available only for genuine text fields.
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,[contenteditable=true]"))e.preventDefault()});
 // One owner for arrow repeat. No shared orphan interval and no repeat after interruption.
 let arrow=null,arrowClick=null;
 function stopArrow(){if(!arrow)return;clearTimeout(arrow.timer);arrow=null}
@@ -193,4 +238,11 @@ for(let i=0;i<2;i++){
 }
 document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||document.querySelector("dialog[open]")||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
 function resize(){const vv=window.visualViewport;const h=vv&&Math.abs(vv.scale-1)<.02?Math.min(vv.height,window.innerHeight):window.innerHeight;main.style.setProperty("--app-height",Math.round(h)+"px");render()}
-window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});switchMode("CALC");resize();
+window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});
+window.addEventListener("pagehide",saveWork);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWork()});
+switchMode(mode);resize();window.fgReady=true;$("bootNotice").hidden=true;
+
+function resumeLayout(){if(document.hidden||document.querySelector("dialog[open]"))return;requestAnimationFrame(()=>{resize();requestAnimationFrame(()=>resize())})}
+window.addEventListener("pageshow",resumeLayout);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeLayout()});

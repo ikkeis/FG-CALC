@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const modes=["CALC","AVE","SUM","HERON","UNIT","FX"];
-let storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{}}}
+let storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error("storage unavailable")}}}
 const sound=KeySound.create(storage);
 function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
 $("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
@@ -246,3 +246,104 @@ switchMode(mode);resize();window.fgReady=true;$("bootNotice").hidden=true;
 function resumeLayout(){if(document.hidden||document.querySelector("dialog[open]"))return;requestAnimationFrame(()=>{resize();requestAnimationFrame(()=>resize())})}
 window.addEventListener("pageshow",resumeLayout);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeLayout()});
+
+// FG CALC: same-origin version probe, atomic shell check, safe navigation.
+// No service worker/cache deletion: old releases have no service worker.
+(function(root){
+ "use strict";
+ const valid=v=>typeof v==="string"&&/^\d{1,4}(?:\.\d{1,4}){1,2}$/.test(v);
+ function compare(a,b){
+   if(!valid(a)||!valid(b))return null;
+   const x=a.split(".").map(Number),y=b.split(".").map(Number);
+   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}
+   return 0;
+ }
+ function create(w,release,options={}){
+   const doc=w.document,now=options.now||Date.now,delay=options.delay??2500,interval=options.interval??60000;
+   const base=new URL("./",w.location.href);
+   const marker=/<meta\s+name="fg-release"\s+content="(\d{1,4}(?:\.\d{1,4}){1,2})"\s*\/?\s*>/i;
+   const abortAfter=options.abortAfter??7000;
+   let checking=false,manualQueued=false,lastCheck=-Infinity,lastActivity=now(),pending=null,scheduled=null,navigating=false,sequence=0;
+   const pointers=new Set();
+   const notify=message=>{try{if(typeof w.fgUpdateNotice==="function")w.fgUpdateNotice(message);else{const el=doc.getElementById("clipToast");if(el){el.textContent=message;el.hidden=false;w.setTimeout(()=>{el.hidden=true},1800)}}}catch{}};
+   const token=()=>String(now())+"-"+(++sequence);
+   function url(path,params={}){const u=new URL(path,base);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);return u}
+   async function read(target,kind){
+     const ctl=new AbortController(),timer=w.setTimeout(()=>ctl.abort(),abortAfter);
+     try{
+       const response=await w.fetch(target.href,{cache:"no-store",credentials:"same-origin",signal:ctl.signal,redirect:"error"});
+       if(!response.ok)throw Error("HTTP "+response.status);
+       if(response.url&&new URL(response.url).origin!==base.origin)throw Error("origin");
+       return await response[kind]();
+     }finally{w.clearTimeout(timer)}
+   }
+   function save(manual){
+     // Without a successful durable save, never interrupt a working calculator.
+     if(typeof w.fgSaveWork!=="function")return manual&&w.fgReady!==true;
+     if(w.fgReady!==true&&!manual)return false;
+     try{return w.fgSaveWork()===true}catch{return false}
+   }
+   function busy(){
+     return doc.hidden||pointers.size>0||!!doc.querySelector("dialog[open]")||
+       doc.getElementById("pasteInline")?.hidden===false||now()-lastActivity<delay;
+   }
+   function schedule(){
+     if(scheduled!==null)w.clearTimeout(scheduled);
+     scheduled=w.setTimeout(()=>{scheduled=null;apply()},Math.max(500,delay));
+   }
+   function apply(){
+     if(!pending||navigating)return false;
+     if(doc.hidden||busy()){schedule();return false}
+     if(!save(pending.manual)){if(pending.manual)notify("入力を保存できないため更新を中止");pending=null;return false}
+     const request=pending;
+     // Persist a guard per target release. Old intermediary HTML cannot cause a reload loop.
+     try{
+       const key="fgcalc-update-attempt",previous=JSON.parse(w.sessionStorage.getItem(key)||"null");
+       if(!request.manual&&previous?.release===request.version&&now()-previous.at<300000){pending=null;return false}
+       w.sessionStorage.setItem(key,JSON.stringify({release:request.version,at:now()}));
+     }catch{
+       // If session storage is blocked, the query guard still travels with the navigation.
+       if(!request.manual&&new URL(w.location.href).searchParams.get("fgv")===request.version){pending=null;return false}
+     }
+     pending=null;navigating=true;
+     try{w.location.replace(request.target.href);return true}catch{navigating=false;notify("更新できませんでした");return false}
+   }
+   async function check(manual=false){
+     if(navigating)return false;
+     if(checking){if(manual)manualQueued=true;return false;}
+     if(!manual&&(doc.hidden||now()-lastCheck<interval))return false;
+     if(w.navigator?.onLine===false){if(manual)notify("オフライン：現在の版を使用");return false}
+     checking=true;lastCheck=now();
+     if(manual&&pointers.size===0)lastActivity=now()-delay;
+     try{
+       const data=await read(url("version.json",{_:token()}),"json"),version=data?.version,cmp=compare(version,release);
+       if(cmp===null||cmp<0||(!manual&&cmp===0))return false;
+       const target=url("./",{fgv:version,_:token()});
+       const source=await read(target,"text");
+       if(source.match(marker)?.[1]!==version)throw Error("release mismatch");
+       pending={version,target,manual};
+       if(manual){apply()}else if(!apply())schedule();
+       return true;
+     }catch{if(manual)notify("更新を確認できませんでした");return false}
+     finally{checking=false;if(manualQueued){manualQueued=false;if(!navigating)void check(true)}}
+   }
+   function touch(){lastActivity=now()}
+   function start(){
+     for(const k of ["keydown","input","click"])doc.addEventListener(k,touch,true);
+     doc.addEventListener("pointerdown",e=>{pointers.add(e.pointerId);touch()},true);
+     for(const k of ["pointerup","pointercancel","lostpointercapture"])doc.addEventListener(k,e=>{pointers.delete(e.pointerId);touch()},true);
+     w.addEventListener("blur",()=>pointers.clear());
+     w.addEventListener("pagehide",()=>{pointers.clear();if(scheduled!==null)w.clearTimeout(scheduled);scheduled=null});
+     const resume=()=>{if(doc.hidden)return;if(pending)schedule();void check()};
+     w.addEventListener("pageshow",e=>{if(e.persisted){navigating=false;lastCheck=-Infinity}resume()});w.addEventListener("focus",resume);w.addEventListener("online",()=>{lastCheck=-Infinity;resume()});
+     doc.addEventListener("visibilitychange",resume);
+     // Foreground-only background checks; never block initial rendering.
+     w.setInterval(resume,300000);void check();
+   }
+   return {check,start,apply};
+ }
+ const api={compare,create};
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FGUpdate=api;
+})(globalThis);
+
+if(!document.querySelector('meta[name="fg-release"]')){window.fgUpdater=FGUpdate.create(window,"0.14");window.fgUpdater.start()}

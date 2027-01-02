@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5e3df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest-v014.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v014.png"><link rel="icon" type="image/png" href="icon-v014.png"><title>FG CALC</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="fg-release" content="0.15"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5e3df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon.png"><title>FG CALC</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#dedfd7;color:#2c332e;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}body{display:flex;justify-content:center;overscroll-behavior:none}main{width:100%;max-width:520px;height:100dvh;min-height:480px;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) 15px max(12px,env(safe-area-inset-bottom));background:#e5e3df}header{display:flex;justify-content:space-between;align-items:center;padding:3px 1px 0;font-size:13px;font-weight:700;letter-spacing:1.8px}header small{font-size:11px;letter-spacing:1px;color:#65736b}.screen{flex:1;min-height:0;background:#fafaf4;border:1px solid #b8c0af;border-radius:13px;padding:14px;display:flex;flex-direction:column;box-shadow:inset 0 1px 3px #33422c12;gap:8px}.label{font-size:12px;letter-spacing:1.6px;font-weight:650;color:#647167}.expression{flex:1;min-height:0;position:relative;cursor:text;touch-action:manipulation;user-select:none;outline:none;overflow:hidden}.chars{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500;font-size:36px;line-height:1.34;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0;overflow:hidden;min-height:100%;color:#283c31}.char{position:relative;flex:0 0 .72em;width:.72em;white-space:pre;text-align:center;display:inline-block;height:1.34em}.char.cursor:before{content:"";position:absolute;left:-1px;top:9%;height:82%;width:2px;background:#287d59;border-radius:1px;animation:blink 1.2s step-end infinite}.char.end{flex-basis:3px;width:3px}@keyframes blink{0%,65%,100%{opacity:1}80%{opacity:0}}.hint{position:absolute;top:3px;left:1px;color:#8a9184;font-size:14px;pointer-events:none}.tools{display:flex;align-items:center;justify-content:flex-end;gap:8px}.tools button{width:63px;height:37px;border-radius:7px;font-size:22px;background:#e4e7dc;box-shadow:none}.tools .grow{flex:1;font-size:11px;color:#778178}.answer{border-top:1px solid #c9cec0;padding-top:10px;min-height:75px}.answer-top{display:flex;align-items:center;justify-content:space-between}.detail{font-size:12px;color:#627266;text-align:right;min-height:15px}.result{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:39px;line-height:1.2;font-weight:650;letter-spacing:-1.8px;overflow-wrap:anywhere;color:#244738}.result.error{font-family:inherit;font-size:16px;letter-spacing:0;line-height:1.4;color:#a04435}.keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(42px,1fr));gap:7px;height:43%;max-height:360px;min-height:226px}button{font:inherit;border:1px solid #c5c9bf;background:#fcfcf6;color:#28362d;border-radius:10px;box-shadow:0 2px 0 #b8bcb0;font-size:clamp(22px,5.4vw,30px);font-weight:550;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .08s,transform .08s}button:active{transform:translateY(2px);box-shadow:none;background:#cbd6ca}button:focus-visible{outline:3px solid #729e85;outline-offset:1px}.operator{background:#cfd6c9;color:#324d3e}.special{font-size:clamp(14px,3.8vw,19px);font-weight:750;letter-spacing:.3px}.clear{background:#d8c9b8;border-color:#c8b9a7}.enter{background:#365a49;border-color:#365a49;color:white;box-shadow:0 2px 0 #244234}.enter:active{background:#244234}.foot{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#667169;letter-spacing:.2px;white-space:nowrap}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}@media(max-height:650px){main{gap:7px;padding:8px 12px}.screen{padding:10px;gap:5px}.keypad{gap:5px}.answer{min-height:60px}.result{font-size:31px}.tools button{height:30px}.foot{font-size:10px}}@media(min-width:560px){main{height:min(880px,100dvh);box-shadow:0 0 35px #33422c20}}
 
@@ -108,7 +108,7 @@ header .brand{min-width:0}
 }}
 </style></head>
 <body><div class="ios-blur-fix" aria-hidden="true"></div><main>
-<header><div class="brand"><button id="aboutOpen" type="button" aria-label="FG CALC バージョン・再読み込み"><img src="fg-icon.png?v=014" alt=""></button><span>FG CALC</span></div><div class="header-right"><button type="button" id="soundToggle" aria-label="操作音" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m15 9 6 6m0-6-6 6"/></svg></button></div></header>
+<header><div class="brand"><button id="aboutOpen" type="button" aria-label="FG CALC バージョン・再読み込み"><img src="icon-512.png" alt=""></button><span>FG CALC</span></div><div class="header-right"><button type="button" id="soundToggle" aria-label="操作音" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m15 9 6 6m0-6-6 6"/></svg></button></div></header>
 <div class="segment" id="modes" role="group" aria-label="計算モード"></div>
 <section class="screen" aria-label="計算画面">
 <div class="label" id="expressionLabel">EXPRESSION</div>
@@ -129,7 +129,7 @@ header .brand{min-width:0}
 <dialog class="rate-dialog" id="rateDialog"><form id="rateForm"><label for="rateInput">1 USD = 何円？</label><input id="rateInput" inputmode="decimal" autocomplete="off" placeholder="例：150.50"><p id="rateError" role="alert"></p><menu><button type="button" id="cancelRate">取消</button><button type="submit">設定</button></menu></form></dialog>
 <dialog class="rate-dialog" id="fxDetails"><strong>為替レート詳細</strong><p id="rateFull"></p><p>提供元：Frankfurter（参考レート）</p><p>両替手数料は含まれません。実際の取引レートとは異なります。</p><p>営業日の日次更新。取得できない場合は保存済みレートまたは手入力を使用します。</p><menu><button id="closeDetails" type="button">閉じる</button></menu></dialog>
 <div id="clipToast" role="status" hidden></div>
-<dialog class="rate-dialog" id="aboutDialog" aria-labelledby="aboutTitle"><img src="fg-icon.png?v=014" alt="FG CALC アイコン"><h1 id="aboutTitle">FG CALC</h1><p class="version">Version 0.14</p><p class="maker">FUKUDAGUMI</p><button type="button" id="aboutClose">閉じる ⟳</button></dialog>
+<dialog class="rate-dialog" id="aboutDialog" aria-labelledby="aboutTitle"><img src="icon-512.png" alt="FG CALC アイコン"><h1 id="aboutTitle">FG CALC</h1><p class="version">Version 0.15</p><p class="maker">FUKUDAGUMI</p><button type="button" id="aboutClose">閉じる ⟳</button></dialog>
 <dialog class="rate-dialog" id="copyDialog"><label for="copyText">数値を選択してコピー</label><input id="copyText" readonly><menu><button id="closeCopy" type="button">閉じる</button></menu></dialog>
 <script>
 // Recovery stays independent of the calculator scripts, even on a script load failure.
@@ -137,9 +137,588 @@ header .brand{min-width:0}
  const d=document.getElementById("aboutDialog"),b=document.getElementById("aboutOpen");
  b.addEventListener("click",()=>{if(!d.open)d.showModal()});
  document.getElementById("aboutClose").addEventListener("click",()=>d.close());
- d.addEventListener("close",()=>{if(typeof window.fgSaveWork==="function")try{window.fgSaveWork()}catch{};location.reload()});
+ d.addEventListener("close",()=>{if(window.fgUpdater)void window.fgUpdater.check(true)});
  const warn=()=>{if(!window.fgReady)document.getElementById("bootNotice").hidden=false};
  window.addEventListener("error",warn,true);
  setTimeout(warn,3500);
 })();
-</script><script src="math.js?v=014"></script><script src="state.js?v=014"></script><script src="fx.js?v=014"></script><script src="sound.js?v=014"></script><script src="app.js?v=014"></script></body></html>
+</script><script>
+(function(root){
+const abs=x=>x<0n?-x:x;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){[a,b]=[b,a%b]}return a||1n}
+function rat(n,d=1n){if(!d)throw Error("0で割ることはできません");if(d<0n){n=-n;d=-d}let g=gcd(n,d);return {n:n/g,d:d/g}}
+function op(a,b,k){if(k==="+")return rat(a.n*b.d+b.n*a.d,a.d*b.d);if(k==="-")return rat(a.n*b.d-b.n*a.d,a.d*b.d);if(k==="*")return rat(a.n*b.n,a.d*b.d);return rat(a.n*b.d,a.d*b.n)}
+const normalize=s=>s.replace(/[＋]/g,"+").replace(/[−－]/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/\s/g,"");
+const NUMBER=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+function decimal(s){s=normalize(s);if(!NUMBER.test(s))throw Error("数値を確認してください");let neg=s.startsWith("-");s=s.replace(/^[+-]/,"");let [a,b=""]=s.split(".");return rat(BigInt((a+b)||"0")*(neg?-1n:1n),10n**BigInt(b.length))}
+const PI=decimal("3.14159265358979323846264338327950288419716939937510");
+function isqrt(n){if(n<2n)return n;let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));for(;;){let y=(x+n/x)/2n;if(y>=x)return x;x=y}}
+function sqrt(a){if(a.n<0n)throw Error("負の数の平方根は計算できません");let n=isqrt(a.n),d=isqrt(a.d);if(n*n===a.n&&d*d===a.d)return rat(n,d);let scale=10n**50n;return rat(isqrt(a.n*scale*scale/a.d),scale)}
+function parse(raw){let s=normalize(raw),i=0;
+ function primary(){if(s[i]==="("){i++;let a=sum();if(s[i++]!==")")throw Error("括弧を確認してください");return a}
+ if(s[i]==="π"){i++;return PI}
+ if(s[i]==="√"){i++;return sqrt(primary())}
+ let m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error("演算式を確認してください");i+=m[0].length;return decimal(m[0])}
+ function power(){let a=primary();while(s[i]==="²"){i++;a=op(a,a,"*")}return a}
+ function unary(){if(s[i]==="+"){i++;return unary()}if(s[i]==="-"){i++;let a=unary();return rat(-a.n,a.d)}return power()}
+ // Adjacent completed atoms have the same precedence as explicit multiplication.
+ // Numbers are consumed as a whole by primary(); a remaining digit can only
+ // start a new atom after π, a closing parenthesis or a postfix square.
+ function implicit(){return ["(","π","√"].includes(s[i]) || (i<s.length && /[0-9.]/.test(s[i]) && /[π)²]/.test(s[i-1]||""))}
+ function product(){let a=unary();while(s[i]==="*"||s[i]==="/"||implicit()){let k=implicit()?"*":s[i++];a=op(a,unary(),k)}return a}
+ function sum(){let a=product();while(s[i]==="+"||s[i]==="-"){let k=s[i++];a=op(a,product(),k)}return a}
+ let a=sum();if(i!==s.length)throw Error("演算式を確認してください");return a
+}
+function render(a,max=1000){let n=abs(a.n),d=a.d,whole=n/d,rem=n%d,frac="";for(let i=0;rem&&i<max;i++){rem*=10n;frac+=String(rem/d);rem%=d}return (a.n<0n?"-":"")+whole+(frac?"."+frac:"")}
+function round(a,places=3){let scale=10n**BigInt(places),n=abs(a.n)*scale,q=n/a.d;if((n%a.d)*2n>=a.d)q++;return render(rat(a.n<0n?-q:q,scale),places)}
+function sig(s){return s.replace(/[^0-9]/g,"").replace(/^0+/,"").replace(/0+$/,"").length}
+function list(raw){
+ // Newlines may act as explicit delimiters, never as digit concatenation.
+ // Whitespace surrounding a pipe is formatting only; internal spaces are invalid.
+ let s=raw.replace(/[＋]/g,"+").replace(/[−－]/g,"-").trim().replace(/\s*\|\s*/g,"|").replace(/ *\r?\n[ \t]*/g,"|");
+ let values=s.split("|").map(v=>v.trim());if(!s||values.some(v=>!NUMBER.test(v)))throw Error("区切りごとに数値を入力してください");let sum=values.reduce((a,v)=>op(a,decimal(v),"+"),rat(0n));return {values,sum,count:values.length}}
+function ave(raw){let {values,sum,count}=list(raw),significant=Math.max(3,...values.map(sig));let a=op(sum,rat(BigInt(count)),"/");if(!a.n)return {result:"0",normal:"0",sum:render(sum),count,digits:significant};let n=abs(a.n),d=a.d,exp=n.toString().length-d.toString().length;
+ if(exp>=0){if(n<d*10n**BigInt(exp))exp--}else if(n*10n**BigInt(-exp)<d)exp--;
+ let places=significant-1-exp;let scale=10n**BigInt(Math.abs(places));let result;if(places>=0){let q=n*scale/d;let t=q.toString().padStart(places+1,"0");result=places?t.slice(0,-places)+"."+t.slice(-places):t}else result=String(n/(d*scale)*scale);
+ return {result:(a.n<0n?"-":"")+result,normal:round(a,3),sum:render(sum),count,digits:significant}
+}
+function sum(raw){let x=list(raw);return {result:render(x.sum),count:x.count}}
+function heron(raw){let x=list(raw);if(x.count!==3)throw Error("3辺の長さを入力してください");let v=x.values.map(decimal);if(v.some(a=>a.n<=0n))throw Error("辺の長さは正の数を入力してください");let s=op(x.sum,rat(2n),"/"),f=v.map(a=>op(s,a,"-"));if(f.some(a=>a.n<=0n))throw Error("三角形が成立しません");return {result:round(sqrt(f.reduce((a,b)=>op(a,b,"*"),s))),count:3}}
+function convert(raw,mode,side,rate){let a=parse(raw);if(mode==="FX"&&!rate)throw Error("為替レートを取得・入力してください");let f=decimal(mode==="UNIT"?"2.54":String(rate));if(f.n<=0n)throw Error("レートは正の数を入力してください");return round(op(a,f,mode==="UNIT"?(side===0?"*":"/"):(side===0?"*":"/")),mode==="UNIT"?(side===0?4:3):2)}
+const api={calculate:s=>round(parse(s)),ave,sum,heron,convert,list,validNumber:s=>NUMBER.test(normalize(s)),validExpression:s=>{try{parse(s);return true}catch{return false}}};if(typeof module!=="undefined")module.exports=api;else root.Calc=api
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+const calc=typeof module!=="undefined"?require("./math.js"):root.Calc;
+const empty=()=>({expr:"",pos:0,result:"0",detail:"",error:false,complete:false,editing:false,edited:false,side:0});
+const dirty=s=>({...s,significant:false,appendReady:false,pristine:false,result:s.expr?"—":"0",detail:"",error:false,complete:false});
+const listMode=m=>["AVE","SUM","HERON"].includes(m),converter=m=>["UNIT","FX"].includes(m);
+function resultFor(expr,mode,significant=false){
+ let a=calc[mode.toLowerCase()](expr);
+ return {result:mode==="AVE"&&!significant?a.normal:a.result,detail:mode==="AVE"?"合計 "+a.sum+" ／ "+a.count+"個 ／ "+(significant?"有効"+a.digits+"桁":"通常"):mode==="SUM"?a.count+"個":"3辺",significant:mode==="AVE"&&significant,error:false,complete:true,editing:false,edited:false};
+}
+function convertLive(s,mode,rate,explicit=false){
+ if(!s.expr)return {...s,result:"0",detail:"",error:false};
+ try{return {...s,result:calc.convert(s.expr,mode,s.side,rate),detail:"",error:false}}
+ catch(e){return {...s,result:"—",detail:explicit||calc.validExpression(s.expr)?e.message:"",error:false}}
+}
+function initial(mode,rate){return converter(mode)?convertLive({...empty(),expr:"1",pos:1,pristine:true},mode,rate):empty()}
+// Mode changes retain the working calculations; converters are temporary references.
+function enterMode(states,previous,next,rate){
+ if(next!==previous&&converter(next))states[next]=initial(next,rate);
+ return states[next];
+}
+function marker(s,mode){return s.complete&&!converter(mode)?"||":""}
+function cursor(s,pos){
+ if(s.pristine)return s;
+ if(!Number.isFinite(pos))return s;
+ return {...s,appendReady:false,editing:true,edited:false,pos:Math.max(0,Math.min(s.expr.length,Math.trunc(pos)))};
+}
+function hitTest(rects,x,y,length){
+ if(!rects.length)return null;
+ const distance=r=>Math.max(r.top-y,0,y-r.bottom);
+ const closest=rects.reduce((a,b)=>distance(b)<distance(a)||distance(b)===distance(a)&&Math.abs(y-(b.top+b.bottom)/2)<Math.abs(y-(a.top+a.bottom)/2)?b:a);
+ const row=rects.filter(r=>Math.abs((r.top+r.bottom)/2-(closest.top+closest.bottom)/2)<Math.max(1,(closest.bottom-closest.top)/3)).sort((a,b)=>a.left-b.left);
+ for(const r of row){
+   if(x<r.left)return Math.min(length,r.index);
+   if(x<=r.right)return Math.min(length,r.index+(r.terminal?0:Number(x>=(r.left+r.right)/2)));
+ }
+ const last=row[row.length-1];return Math.min(length,last.index+(last.terminal?0:1));
+}
+// Clipboard input is atomic: reject malformed values without altering the expression.
+function normalizePaste(text){
+ const n=String(text??"").trim().normalize("NFKC").replace(/[−－]/g,"-");
+ if(n.length>4096||!/^[-+]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(n))return null;
+ return n.replace(/,/g,"").replace(/-/g,"−");
+}
+// Validate the candidate item, not merely the preceding character. Empty
+// and incomplete numeric items remain editable; completed ones are checked at ENTER.
+function listCandidate(expr,mode){
+ if(!listMode(mode))return true;
+ const items=expr.split("|");
+ if(mode==="HERON"&&(items.length>4||(items.length===4&&items[3]!=="")))return false;
+ return items.every(v=>(mode==="HERON"?/^(?:\d*(?:\.\d*)?)$/:/^[+−-]?(?:\d*(?:\.\d*)?)$/).test(v));
+}
+function insert(s,value,mode,rate){
+ const original=s;
+ if(converter(mode)&&s.pristine)s={...s,expr:"",pos:0,pristine:false};
+ if((mode==="AVE"||mode==="SUM")&&(s.appendReady||(s.complete&&!s.editing))&&s.pos===s.expr.length&&value!=="|"&&!s.expr.endsWith("|"))s={...s,expr:s.expr+"|",pos:s.pos+1};
+ const expr=s.expr.slice(0,s.pos)+value+s.expr.slice(s.pos);
+ if(!listCandidate(expr,mode))return original;
+ const out=dirty({...s,expr,pos:s.pos+value.length,edited:!!s.editing&&value!=="|"});
+ return converter(mode)?convertLive(out,mode,rate):out;
+}
+function pasteNumber(s,text,mode,rate){
+ const value=normalizePaste(text);if(value===null)return s;
+ return insert(s,value,mode,rate);
+}
+function copyValue(s,mode){
+ if(!s||!s.expr||s.error||(!converter(mode)&&!s.complete)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s.result))return null;
+ return s.result;
+}
+function keyFromKeyboard(key){const map={"*":"×","-":"−","Enter":"ENTER","=":"ENTER","Backspace":"BS","Escape":"CLEAR","ArrowLeft":"LEFT","ArrowRight":"RIGHT","p":"π","P":"π","^":"²","r":"√","R":"√"};return map[key]||key}
+function reduce(s,key,mode,rate){
+ if(key==="CLEAR")return converter(mode)?initial(mode,rate):empty();
+ if(key==="LEFT"||key==="RIGHT")return cursor(s,s.pos+(key==="LEFT"?-1:1));
+ if(key==="BS"){
+   if(s.pristine)return s;
+   if(s.complete&&!converter(mode))return {...dirty(s),appendReady:(mode==="AVE"||mode==="SUM")&&s.pos===s.expr.length&&!s.editing};
+   let out=s.pos?dirty({...s,expr:s.expr.slice(0,s.pos-1)+s.expr.slice(s.pos),pos:s.pos-1,edited:!!s.editing}):s;return converter(mode)?convertLive(out,mode,rate):out}
+ if(key==="ENTER"){
+   try{
+     if(converter(mode))return convertLive(s,mode,rate,true);
+     if(mode==="AVE"&&s.complete)return {...s,...resultFor(s.expr,mode,!s.significant)};
+     if(mode==="CALC")return s.expr?{...s,result:calc.calculate(s.expr),detail:"",error:false,complete:true,editing:false,edited:false}:s;
+     if(!s.expr)return s;
+     // ENTER after editing a number resumes the list at the end, never splits that number.
+     if(s.edited&&s.pos<s.expr.length)s={...s,pos:s.expr.length,editing:false,edited:false};
+     if(s.pos===s.expr.length&&s.expr.endsWith("|")){
+       const expr=s.expr.slice(0,-1);
+       return {...s,expr,pos:expr.length,appendReady:false,...resultFor(expr,mode)};
+     }
+     if(s.pos===s.expr.length){let x=calc.list(s.expr);if(mode==="HERON"&&x.count>3)throw Error("3辺の長さを入力してください")}
+     if(!s.pos||s.expr[s.pos-1]==="|"||s.expr[s.pos]==="|")throw Error("数値の間に区切りを入れてください");
+     key="|";
+   }catch(e){return {...s,result:e.message,detail:"",error:true,complete:false}}
+ }
+ if(!/^[0-9.()+−×/|π²√]$/.test(key))return s;
+ if(listMode(mode)&&!/^[0-9.−+|]$/.test(key))return s;
+ if(!listMode(mode)&&key==="|")return s;
+ return insert(s,key,mode,rate);
+}
+function side(s,n){if(n===s.side)return s;return {...empty(),side:n}}
+const MODES=["CALC","AVE","SUM","HERON","UNIT","FX"],SESSION_KEY="fgcalc-work-v014";
+function saveWork(storage,mode,states){
+ try{storage.setItem(SESSION_KEY,JSON.stringify({mode,states}));return true}catch{return false}
+}
+function loadWork(storage,rate){
+ const defaults=()=>({mode:"CALC",states:Object.fromEntries(MODES.map(m=>[m,initial(m,rate)]))});
+ const out=defaults();
+ try{
+  const x=JSON.parse(storage.getItem(SESSION_KEY));
+  if(!x||!MODES.includes(x.mode)||!x.states)return out;
+  for(const m of MODES){
+   const a=x.states[m];
+   if(!a||typeof a.expr!=="string"||a.expr.length>100000||!Number.isInteger(a.pos)||a.pos<0||a.pos>a.expr.length||typeof a.result!=="string"||typeof a.detail!=="string"||![0,1].includes(a.side)||!(listMode(m)?/^[0-9.+−|]*$/:/^[0-9.()+−×/π²√]*$/).test(a.expr))continue;
+   const st={...empty(),expr:a.expr,pos:a.pos,result:a.result,detail:a.detail,side:a.side};
+   for(const k of ["error","complete","editing","edited","significant","appendReady","pristine"])st[k]=a[k]===true;
+   out.states[m]=converter(m)?convertLive(st,m,rate):st;
+  }
+  out.mode=x.mode;
+ }catch{}
+ return out;
+}
+const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest,normalizePaste,pasteNumber,copyValue,saveWork,loadWork,SESSION_KEY};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+const URL="https://api.frankfurter.dev/v2/rate/usd/jpy",KEY="fgcalc-fx-v1";
+const day=(date=new Date())=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+function valid(x){return x&&Number.isFinite(Number(x.rate))&&Number(x.rate)>0&&typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)}
+function load(storage){try{let x=JSON.parse(storage.getItem(KEY));return valid(x)?x:null}catch{return null}}
+function save(storage,x){try{storage.setItem(KEY,JSON.stringify(x))}catch{}return x}
+async function latest(fetcher,storage,force=false,now=new Date()){
+ let old=load(storage);if(!force&&old?.checked===day(now))return {record:old,status:old.manual?"manual":"cached"};
+ try{let r=await fetcher(URL,{cache:"no-store",signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error("HTTP "+r.status);let x=await r.json();if(x.base!=="USD"||x.quote!=="JPY"||!valid(x))throw Error("Invalid rate");return {record:save(storage,{rate:String(x.rate),date:x.date,checked:day(now),manual:false}),status:"fresh"}}
+ catch(e){return {record:old,status:old?"offline":"unavailable"}}
+}
+function manual(storage,rate,now=new Date()){if(!/^\d+(?:\.\d+)?$/.test(rate)||!Number.isFinite(Number(rate))||Number(rate)<=0)throw Error("正のレートを入力してください");return save(storage,{rate,date:day(now),checked:day(now),manual:true})}
+const api={latest,load,manual,URL};if(typeof module!=="undefined")module.exports=api;else root.FX=api
+})(globalThis);
+
+</script>
+<script>
+(function(root){
+const KEY="fgcalc-sound-v1";
+function kind(key,mode,next){
+ if(key==="LEFT"||key==="RIGHT")return null;
+ if(key==="BS"||key==="CLEAR")return "erase";
+ if(key==="ENTER"&&(next.complete||(["UNIT","FX"].includes(mode)&&next.expr&&next.result!=="—")))return "confirm";
+ return "tap";
+}
+function create(storage,AudioCtor=root.AudioContext||root.webkitAudioContext){
+ let on=true,ctx=null,buffers={};
+ try{on=storage.getItem(KEY)!=="off"}catch{}
+ function enabled(){return on}
+ function toggle(){on=!on;try{storage.setItem(KEY,on?"on":"off")}catch{}return on}
+ // Unpitched, dry noise impulses; independent from the calculator's input flow.
+ function build(type){
+   const spec={tap:[.028,1250,.12],erase:[.04,1900,.10],confirm:[.055,650,.15]}[type];
+   const [seconds,cutoff,volume]=spec,f=ctx.sampleRate,buf=ctx.createBuffer(1,Math.ceil(f*seconds),f),samples=buf.getChannelData(0);
+   let low=0,seed=type==="tap"?123: type==="erase"?456:789;
+   const alpha=1-Math.exp(-2*Math.PI*cutoff/f);
+   for(let i=0;i<samples.length;i++){seed=(Math.imul(1664525,seed)+1013904223)>>>0;const noise=seed/2147483648-1;low+=alpha*(noise-low);const t=i/f;const env=Math.min(1,t/.0015)*Math.exp(-t/(seconds/5));samples[i]=low*env*volume}
+   return buf;
+ }
+ function play(type){
+   if(!on||!type||!AudioCtor)return;
+   try{
+     if(!ctx)ctx=new AudioCtor();
+     if(ctx.state==="suspended"||ctx.state==="interrupted")ctx.resume().catch(()=>{});
+     if(!buffers[type])buffers[type]=build(type);
+     const source=ctx.createBufferSource();source.buffer=buffers[type];source.connect(ctx.destination);source.start();
+   }catch{} // Audio failure must never affect calculation or typing.
+ }
+ return {enabled,toggle,play};
+}
+const api={create,kind,KEY};if(typeof module!=="undefined")module.exports=api;else root.KeySound=api;
+})(globalThis);
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const modes=["CALC","AVE","SUM","HERON","UNIT","FX"];
+let storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error("storage unavailable")}}}
+const sound=KeySound.create(storage);
+function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
+$("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
+let record=FX.load(storage),fxStatus=record?"cached":"unavailable",fetching=false;
+const restored=CalcState.loadWork(storage,record?.rate),states=restored.states;
+let mode=restored.mode;
+let lastSaved=null;
+function saveWork(){
+ const value=JSON.stringify({mode,states});if(value===lastSaved)return true;
+ const ok=CalcState.saveWork(storage,mode,states);if(ok)lastSaved=value;return ok
+}
+window.fgSaveWork=saveWork;
+const chars=$("chars"),editor=$("editor"),result=$("result"),current=()=>states[mode],rate=()=>record?.rate;
+const ops=["(",")","/","×","−","+"],digits=["7","8","9","4","5","6","1","2","3",".","0","BS"],funcs=["π","²","√"];
+function make(key,parent){let b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=key==="BS"?"◁ BS":key;b.className=parent==="operators"?"operator":key==="BS"?"backspace":"";if(key==="BS")b.setAttribute("aria-label","◁ BS 1文字削除");$(parent).append(b)}
+ops.forEach(k=>make(k,"operators"));digits.forEach(k=>make(k,"numbers"));
+for(let m of modes){let b=document.createElement("button");b.type="button";b.textContent=m;b.dataset.mode=m;b.setAttribute("aria-pressed","false");b.onclick=()=>switchMode(m);$("modes").append(b)}
+function shrink(el,start=39){el.style.fontSize=start+"px";let size=start;while(el.scrollHeight>size*1.35&&size>14){size--;el.style.fontSize=size+"px"}}
+function showResult(){let s=current();$("answerLabel").textContent=({AVE:"AVERAGE",SUM:"SUM",HERON:"AREA"})[mode]||"ANSWER";$("detail").textContent=s.detail;result.textContent=s.result;result.setAttribute("aria-label", "計算結果 "+s.result+"（コピー）");result.classList.toggle("error",s.error);result.classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);$("detail").classList.toggle("significant",mode==="AVE"&&s.complete&&s.significant);result.style.fontSize="";if(!s.error)shrink(result,window.innerHeight<=650?31:39)}
+// Presentation never decides whether an entered character is accepted.
+const main=document.querySelector("main");
+function fit(){
+ const conv=CalcState.converter(mode);
+ $("displayNotice").hidden=true;
+ chars.style.fontSize=(conv?30:36)+"px";
+ let size=conv?30:36;
+ while(chars.scrollHeight>editor.clientHeight+1&&size>10){size--;chars.style.fontSize=size+"px"}
+ const clipped=chars.scrollHeight>editor.clientHeight+1;
+ $("displayNotice").hidden=!clipped;
+ $("displayNotice").textContent=clipped?"表示範囲を超えています（入力・計算は保持）":"";
+}
+function renderChars(s){
+ const frag=document.createDocumentFragment();
+ const list=CalcState.listMode(mode);
+ let group=null;
+ for(let i=0;i<=s.expr.length;i++){
+   if(list&&(!group||s.expr[i-1]==="|")){
+     group=document.createElement("span");group.className="value-group";frag.append(group);
+   }
+   const span=document.createElement("span");
+   span.className="char"+(i===s.pos&&!s.pristine&&!(s.complete&&i===s.expr.length)?" cursor":"")+(i===s.expr.length?" end":"")+(s.expr[i]==="|"?" separator":"");
+   span.textContent=s.expr[i]||"";span.dataset.index=i;
+   if(i===s.expr.length&&CalcState.marker(s,mode)){
+     span.classList.add("confirmed");span.classList.remove("end");
+     span.textContent=CalcState.marker(s,mode);span.setAttribute("aria-label","計算確定");
+   }
+   (list?group:frag).append(span);
+ }
+ chars.replaceChildren(frag);
+}
+function render(){
+ let s=current(),conv=CalcState.converter(mode);
+ $("convert").classList.toggle("pristine",conv&&!!s.pristine);
+ if(conv){let u=mode==="UNIT"?["inch","cm"]:["USD $","JPY ¥"];for(let i=0;i<2;i++){let pane=$("side"+i),val=$("value"+i);$("unit"+i).textContent=u[i];pane.classList.toggle("active",s.side===i);pane.setAttribute("aria-label",u[i]+"を入力");val.hidden=s.side===i;if(s.side===i){if(editor.parentNode!==pane)pane.append(editor)}else{val.textContent=s.result;shrink(val,30);val.style.maxHeight="";const avail=pane.clientHeight-$("unit"+i).offsetHeight-16;let sz=parseInt(val.style.fontSize);while(val.scrollHeight>Math.max(16,avail)&&sz>10){val.style.fontSize=--sz+"px"}}}$("conversionNote").hidden=mode!=="UNIT";$("conversionNote").textContent=s.detail||"1 inch = 2.54 cm";if(mode==="FX")renderRate();}
+ else {if(editor.parentNode!==$("editorHome"))$("editorHome").append(editor);showResult()}
+ renderChars(s);
+ $("hint").hidden=!!s.expr;editor.setAttribute("aria-label",(conv?"変換元 ":CalcState.listMode(mode)?"数値入力 ":"演算式 ")+s.expr+(CalcState.marker(s,mode)?" ||（計算確定）":""));if(CalcState.listMode(mode))for(const b of $("operators").children)if(["+","−"].includes(b.dataset.key))b.disabled=CalcState.reduce(s,b.dataset.key,mode,rate())===s;
+ saveWork();return fit()
+}
+function input(key,fromArrow=false){
+ if(!fromArrow)stopArrow();
+ closePasteInline();
+ const old=current(),next=CalcState.reduce(old,key,mode,rate());
+ if(next===old)return;
+ states[mode]=next;render();
+ sound.play(KeySound.kind(key,mode,next));
+}
+function renderRate(){
+ const full=record?("1 USD = "+record.rate+" JPY · "+record.date+(record.manual?"（手入力）":fxStatus==="offline"?"（保存レート）":"")):"レート未取得";
+ const short=record?(record.rate+"円/USD · "+record.date.slice(5).replace("-","/")+(record.manual?" 手":fxStatus==="offline"?" 保存":"")):"レート未取得";
+ const detail=states.FX.detail;
+ const text=fetching?"取得中…":detail&&record?detail:short;
+ $("rateText").textContent=text;$("rateText").title=full+(detail?" / "+detail:"");
+ $("rateFull").textContent=full+(detail?" ／ "+detail:"");
+ $("refreshRate").disabled=fetching;$("manualRate").disabled=fetching;
+}
+async function refresh(force=false){if(fetching)return;fetching=true;renderRate();let x=await FX.latest(fetch.bind(window),storage,force);record=x.record||record;fxStatus=x.status;fetching=false;states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();if(mode==="FX")render()}
+function switchMode(next){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+ $("expressionLabel").textContent=({CALC:"EXPRESSION",AVE:"AVE MODE",SUM:"SUM MODE",HERON:"HERON · 3辺長",UNIT:"UNIT CONVERTER",FX:"CURRENCY CONVERTER"})[mode];
+ $("convert").hidden=!conv;$("answer").hidden=conv;$("fxInfo").hidden=mode!=="FX";$("conversionNote").hidden=mode!=="UNIT";
+ for(let b of $("operators").children)b.disabled=list&&(mode==="HERON"||!["−","+"].includes(b.dataset.key));
+ for(let b of $("tools").querySelectorAll("[data-key]"))b.disabled=list;
+ $("foot").replaceChildren();for(let t of list?["ENTER：区切り |",mode==="AVE"?"確定後ENTER：通常／有効桁":"連続ENTER：確定 ||"]:conv?["入力側をタッチ","◁ BS：1文字削除"]:["◁ BS：削除・確定解除","ENTER：確定 ||"]){let el=document.createElement("span");el.textContent=t;$("foot").append(el)}
+ if(mode==="FX"){states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();refresh()}render()
+}
+$("clear").onclick=()=>input("CLEAR");
+// Activate at pointer release without moving the button or waiting for a synthetic
+// touch click. Suppress that follow-up click only for pointer-handled activations;
+// keyboard/assistive technology clicks remain supported.
+function bindKeys(container){
+ let pending=null,handled=null;
+ container.addEventListener("pointerdown",e=>{
+   const b=e.target.closest("button[data-key]");
+   if(!b||b.disabled||!e.isPrimary||e.button!==0)return;
+   pending={id:e.pointerId,button:b};handled=null;
+   try{b.setPointerCapture(e.pointerId)}catch{}
+ });
+ container.addEventListener("pointercancel",e=>{if(pending?.id===e.pointerId)pending=null});
+ container.addEventListener("pointerup",e=>{
+   if(pending?.id!==e.pointerId)return;
+   const b=pending.button;pending=null;
+   const r=b.getBoundingClientRect();
+   if(b.disabled||e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)return;
+   handled={button:b,time:performance.now()};
+   input(b.dataset.key);
+ });
+ container.addEventListener("click",e=>{
+   const b=e.target.closest("button[data-key]");
+   if(!b||b.disabled)return;
+   if(e.detail!==0&&handled?.button===b&&performance.now()-handled.time<1200){handled=null;return}
+   input(b.dataset.key);
+ });
+}
+bindKeys($("keypad"));bindKeys($("tools"));
+function choose(n){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
+for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target)&&performance.now()>editorHeldUntil)choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
+$("refreshRate").onclick=()=>refresh(true);
+$("manualRate").onclick=()=>{$("rateInput").value=rate()||"";$("rateError").textContent="";$("rateDialog").showModal();$("rateInput").focus();$("rateInput").select()};
+$("cancelRate").onclick=()=>$("rateDialog").close();
+$("rateForm").onsubmit=e=>{e.preventDefault();try{record=FX.manual(storage,$("rateInput").value.trim());fxStatus="manual";states.FX=CalcState.convertLive(states.FX,"FX",rate());$("rateDialog").close();renderRate();render()}catch(e){$("rateError").textContent=e.message}};
+$("rateDetails").onclick=()=>{renderRate();$("fxDetails").showModal()};
+$("closeDetails").onclick=()=>$("fxDetails").close();
+// Clipboard feedback is overlaid, not added to the keypad layout.
+let toastTimer;function toast(text){const el=$("clipToast");el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},1400)}
+function nativeCopy(value){
+ const t=$("copyText");t.value=value;$("copyDialog").showModal();t.focus();t.select();
+ try{if(document.execCommand("copy")){$("copyDialog").close();toast("COPIED");return}}catch{}
+}
+async function copyAnswer(){
+ const value=CalcState.copyValue(current(),mode);if(value===null){toast("確定した数値がありません");return}
+ stopArrow();
+ try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);toast("COPIED")}catch{nativeCopy(value)}
+}
+result.addEventListener("click",copyAnswer);
+result.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();copyAnswer()}});
+$("closeCopy").onclick=()=>$("copyDialog").close();
+// Direct read on the second tap; if iOS denies access, a native input
+// appears in the editor itself. No custom modal or forced second dialog.
+let pasteTarget=null,pasteSerial=0,lastTap=null;
+const pasteNative=$("pasteNative"),pasteInline=$("pasteInline");
+function closePasteInline(){
+ pasteSerial++;pasteTarget=null;pasteInline.hidden=true;pasteNative.value="";
+}
+function insertNumber(text,snapshotMode=mode,snapshot=current()){
+ if(mode!==snapshotMode||current()!==snapshot){toast("入力位置が変わりました");return false}
+ const value=CalcState.normalizePaste(text);if(value===null){toast("数値をペーストしてください");return false}
+ const next=CalcState.pasteNumber(snapshot,text,mode,rate());
+ if(next===snapshot){toast("この位置には入力できません");return false}
+ stopArrow();closePasteInline();states[mode]=next;render();toast("PASTED");return true
+}
+function showPasteInline(target){
+ if(mode!==target.mode||current()!==target.state||target.serial!==pasteSerial)return;
+ pasteTarget=target;pasteNative.value="";pasteInline.hidden=false;
+ try{pasteNative.focus({preventScroll:true})}catch{pasteNative.focus()}
+}
+async function requestPaste(){
+ const target={mode,state:current(),serial:++pasteSerial};
+ // Call readText immediately within the activating pointer event.
+ try{
+   if(!navigator.clipboard?.readText)throw Error();
+   const text=await navigator.clipboard.readText();
+   if(target.serial!==pasteSerial||mode!==target.mode||current()!==target.state)return;
+   if(CalcState.normalizePaste(text)!==null){insertNumber(text,target.mode,target.state);return}
+   // An actual nonnumeric clipboard value is not a permissions failure.
+   if(text){toast("数値をペーストしてください");return}
+ }catch{}
+ showPasteInline(target)
+}
+$("pasteDismiss").onclick=e=>{e.stopPropagation();closePasteInline();editor.focus({preventScroll:true})};
+pasteNative.addEventListener("paste",e=>{
+ const text=e.clipboardData?.getData("text/plain");if(!text||!pasteTarget)return;
+ e.preventDefault();insertNumber(text,pasteTarget.mode,pasteTarget.state)
+});
+pasteNative.addEventListener("input",()=>{
+ if(!pasteTarget||!pasteNative.value)return;
+ const t=pasteTarget;if(!insertNumber(pasteNative.value,t.mode,t.state))pasteNative.value="";
+});
+pasteNative.addEventListener("click",e=>e.stopPropagation());
+pasteNative.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closePasteInline();editor.focus({preventScroll:true})}});
+document.addEventListener("paste",e=>{
+ if(e.target.matches("input,textarea,[contenteditable=true]")||document.querySelector("dialog[open]"))return;
+ const text=e.clipboardData?.getData("text/plain");if(text===undefined)return;e.preventDefault();insertNumber(text)
+});
+// Resolve the cursor on the first completed tap. A nearby second tap pastes,
+// without moving the selected cursor again. Long presses never paste.
+let editorGesture=null,editorHeldUntil=0;
+function cancelEditorGesture(){editorGesture=null}
+function pickCursor(x,y){
+ const rects=[...chars.querySelectorAll(".char")].map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,index:+el.dataset.index,terminal:el.classList.contains("end")||el.classList.contains("confirmed")}}).filter(r=>r.right>r.left&&r.bottom>r.top);
+ const pos=CalcState.hitTest(rects,x,y,current().expr.length);
+ if(pos!==null){states[mode]=CalcState.cursor(current(),pos);render()}
+}
+editor.addEventListener("pointerdown",e=>{
+ if(pasteInline.contains(e.target)||!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();
+ editorGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),mode};
+ try{editor.setPointerCapture(e.pointerId)}catch{}
+});
+editor.addEventListener("pointermove",e=>{if(editorGesture?.id===e.pointerId&&Math.hypot(e.clientX-editorGesture.x,e.clientY-editorGesture.y)>12){cancelEditorGesture();lastTap=null}});
+editor.addEventListener("pointerup",e=>{
+ const g=editorGesture;if(!g||g.id!==e.pointerId)return;cancelEditorGesture();
+ const now=performance.now();
+ if(g.mode!==mode||Math.hypot(e.clientX-g.x,e.clientY-g.y)>12||now-g.time>=450){lastTap=null;return}
+ if(lastTap&&lastTap.mode===mode&&lastTap.state===current()&&now-lastTap.time<=330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=24){
+   lastTap=null;editorHeldUntil=now+700;requestPaste();return
+ }
+ closePasteInline();pickCursor(e.clientX,e.clientY);editor.focus({preventScroll:true});
+ lastTap={time:now,x:e.clientX,y:e.clientY,mode,state:current()}
+});
+editor.addEventListener("contextmenu",e=>{if(!pasteInline.contains(e.target))e.preventDefault()});
+for(const event of ["pointercancel","lostpointercapture"])editor.addEventListener(event,e=>{if(editorGesture?.id===e.pointerId){cancelEditorGesture();lastTap=null}});
+// Keep native menus available only for genuine text fields.
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,[contenteditable=true]"))e.preventDefault()});
+// One owner for arrow repeat. No shared orphan interval and no repeat after interruption.
+let arrow=null,arrowClick=null;
+function stopArrow(){if(!arrow)return;clearTimeout(arrow.timer);arrow=null}
+function arrowStep(g){if(arrow!==g)return;const before=current().pos;input(g.key,true);if(current().pos===before)return;g.timer=setTimeout(()=>arrowStep(g),85)}
+for(const [id,key] of [["left","LEFT"],["right","RIGHT"]]){
+ const b=$(id);
+ b.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();stopArrow();cancelEditorGesture();arrowClick=null;const g={id:e.pointerId,b,key,held:false,timer:null};arrow=g;try{b.setPointerCapture(e.pointerId)}catch{};g.timer=setTimeout(()=>{if(arrow!==g)return;g.held=true;arrowStep(g)},350)});
+ b.addEventListener("pointerup",e=>{const g=arrow;if(!g||g.id!==e.pointerId||g.b!==b)return;stopArrow();arrowClick={b,time:performance.now()};if(!g.held)input(key,true)});
+ for(const event of ["pointercancel","lostpointercapture","pointerleave"])b.addEventListener(event,e=>{if(arrow?.id===e.pointerId&&arrow.b===b&&(event!=="pointerleave"||!b.hasPointerCapture(e.pointerId)))stopArrow()});
+ b.addEventListener("click",e=>{if(arrowClick?.b===b&&performance.now()-arrowClick.time<1000){arrowClick=null;return}if(e.detail===0)input(key,true)});
+}
+window.addEventListener("pointerup",e=>{if(arrow?.id===e.pointerId)stopArrow();if(editorGesture?.id===e.pointerId)cancelEditorGesture()});
+window.addEventListener("pointercancel",()=>{stopArrow();cancelEditorGesture()});
+for(const event of ["blur","pagehide"])window.addEventListener(event,()=>{stopArrow();cancelEditorGesture()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopArrow();cancelEditorGesture()}});
+// Conversion output long-press copies; ordinary tap continues to select the input side.
+for(let i=0;i<2;i++){
+ const val=$("value"+i);let g=null,suppress=false;
+ val.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};suppress=false;try{val.setPointerCapture(e.pointerId)}catch{}});
+ val.addEventListener("pointerup",e=>{if(g?.id===e.pointerId&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=12&&performance.now()-g.t>=450){suppress=true;copyAnswer()}g=null});
+ val.addEventListener("pointercancel",()=>{g=null});val.addEventListener("contextmenu",e=>e.preventDefault());
+ val.addEventListener("click",e=>{if(suppress){e.stopPropagation();suppress=false}});
+}
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||document.querySelector("dialog[open]")||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
+function resize(){const vv=window.visualViewport;const h=vv&&Math.abs(vv.scale-1)<.02?Math.min(vv.height,window.innerHeight):window.innerHeight;main.style.setProperty("--app-height",Math.round(h)+"px");render()}
+window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh()});
+window.addEventListener("pagehide",saveWork);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWork()});
+switchMode(mode);resize();window.fgReady=true;$("bootNotice").hidden=true;
+
+function resumeLayout(){if(document.hidden||document.querySelector("dialog[open]"))return;requestAnimationFrame(()=>{resize();requestAnimationFrame(()=>resize())})}
+window.addEventListener("pageshow",resumeLayout);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeLayout()});
+
+</script>
+<script>
+// FG CALC: same-origin version probe, atomic shell check, safe navigation.
+// No service worker/cache deletion: old releases have no service worker.
+(function(root){
+ "use strict";
+ const valid=v=>typeof v==="string"&&/^\d{1,4}(?:\.\d{1,4}){1,2}$/.test(v);
+ function compare(a,b){
+   if(!valid(a)||!valid(b))return null;
+   const x=a.split(".").map(Number),y=b.split(".").map(Number);
+   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}
+   return 0;
+ }
+ function create(w,release,options={}){
+   const doc=w.document,now=options.now||Date.now,delay=options.delay??2500,interval=options.interval??60000;
+   const base=new URL("./",w.location.href);
+   const marker=/<meta\s+name="fg-release"\s+content="(\d{1,4}(?:\.\d{1,4}){1,2})"\s*\/?\s*>/i;
+   const abortAfter=options.abortAfter??7000;
+   let checking=false,manualQueued=false,lastCheck=-Infinity,lastActivity=now(),pending=null,scheduled=null,navigating=false,sequence=0;
+   const pointers=new Set();
+   const notify=message=>{try{if(typeof w.fgUpdateNotice==="function")w.fgUpdateNotice(message);else{const el=doc.getElementById("clipToast");if(el){el.textContent=message;el.hidden=false;w.setTimeout(()=>{el.hidden=true},1800)}}}catch{}};
+   const token=()=>String(now())+"-"+(++sequence);
+   function url(path,params={}){const u=new URL(path,base);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);return u}
+   async function read(target,kind){
+     const ctl=new AbortController(),timer=w.setTimeout(()=>ctl.abort(),abortAfter);
+     try{
+       const response=await w.fetch(target.href,{cache:"no-store",credentials:"same-origin",signal:ctl.signal,redirect:"error"});
+       if(!response.ok)throw Error("HTTP "+response.status);
+       if(response.url&&new URL(response.url).origin!==base.origin)throw Error("origin");
+       return await response[kind]();
+     }finally{w.clearTimeout(timer)}
+   }
+   function save(manual){
+     // Without a successful durable save, never interrupt a working calculator.
+     if(typeof w.fgSaveWork!=="function")return manual&&w.fgReady!==true;
+     if(w.fgReady!==true&&!manual)return false;
+     try{return w.fgSaveWork()===true}catch{return false}
+   }
+   function busy(){
+     return doc.hidden||pointers.size>0||!!doc.querySelector("dialog[open]")||
+       doc.getElementById("pasteInline")?.hidden===false||now()-lastActivity<delay;
+   }
+   function schedule(){
+     if(scheduled!==null)w.clearTimeout(scheduled);
+     scheduled=w.setTimeout(()=>{scheduled=null;apply()},Math.max(500,delay));
+   }
+   function apply(){
+     if(!pending||navigating)return false;
+     if(doc.hidden||busy()){schedule();return false}
+     if(!save(pending.manual)){if(pending.manual)notify("入力を保存できないため更新を中止");pending=null;return false}
+     const request=pending;
+     // Persist a guard per target release. Old intermediary HTML cannot cause a reload loop.
+     try{
+       const key="fgcalc-update-attempt",previous=JSON.parse(w.sessionStorage.getItem(key)||"null");
+       if(!request.manual&&previous?.release===request.version&&now()-previous.at<300000){pending=null;return false}
+       w.sessionStorage.setItem(key,JSON.stringify({release:request.version,at:now()}));
+     }catch{
+       // If session storage is blocked, the query guard still travels with the navigation.
+       if(!request.manual&&new URL(w.location.href).searchParams.get("fgv")===request.version){pending=null;return false}
+     }
+     pending=null;navigating=true;
+     try{w.location.replace(request.target.href);return true}catch{navigating=false;notify("更新できませんでした");return false}
+   }
+   async function check(manual=false){
+     if(navigating)return false;
+     if(checking){if(manual)manualQueued=true;return false;}
+     if(!manual&&(doc.hidden||now()-lastCheck<interval))return false;
+     if(w.navigator?.onLine===false){if(manual)notify("オフライン：現在の版を使用");return false}
+     checking=true;lastCheck=now();
+     if(manual&&pointers.size===0)lastActivity=now()-delay;
+     try{
+       const data=await read(url("version.json",{_:token()}),"json"),version=data?.version,cmp=compare(version,release);
+       if(cmp===null||cmp<0||(!manual&&cmp===0))return false;
+       const target=url("./",{fgv:version,_:token()});
+       const source=await read(target,"text");
+       if(source.match(marker)?.[1]!==version)throw Error("release mismatch");
+       pending={version,target,manual};
+       if(manual){apply()}else if(!apply())schedule();
+       return true;
+     }catch{if(manual)notify("更新を確認できませんでした");return false}
+     finally{checking=false;if(manualQueued){manualQueued=false;if(!navigating)void check(true)}}
+   }
+   function touch(){lastActivity=now()}
+   function start(){
+     for(const k of ["keydown","input","click"])doc.addEventListener(k,touch,true);
+     doc.addEventListener("pointerdown",e=>{pointers.add(e.pointerId);touch()},true);
+     for(const k of ["pointerup","pointercancel","lostpointercapture"])doc.addEventListener(k,e=>{pointers.delete(e.pointerId);touch()},true);
+     w.addEventListener("blur",()=>pointers.clear());
+     w.addEventListener("pagehide",()=>{pointers.clear();if(scheduled!==null)w.clearTimeout(scheduled);scheduled=null});
+     const resume=()=>{if(doc.hidden)return;if(pending)schedule();void check()};
+     w.addEventListener("pageshow",e=>{if(e.persisted){navigating=false;lastCheck=-Infinity}resume()});w.addEventListener("focus",resume);w.addEventListener("online",()=>{lastCheck=-Infinity;resume()});
+     doc.addEventListener("visibilitychange",resume);
+     // Foreground-only background checks; never block initial rendering.
+     w.setInterval(resume,300000);void check();
+   }
+   return {check,start,apply};
+ }
+ const api={compare,create};
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FGUpdate=api;
+})(globalThis);
+
+</script>
+<script>window.fgUpdater=FGUpdate.create(window,"0.15");window.fgUpdater.start();</script></body></html>

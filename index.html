@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="fg-release" content="0.17"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5e3df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon.png"><title>FG CALC</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="fg-release" content="0.18"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5e3df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon.png"><title>FG CALC</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#dedfd7;color:#2c332e;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}body{display:flex;justify-content:center;overscroll-behavior:none}main{width:100%;max-width:520px;height:100dvh;min-height:480px;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) 15px max(12px,env(safe-area-inset-bottom));background:#e5e3df}header{display:flex;justify-content:space-between;align-items:center;padding:3px 1px 0;font-size:13px;font-weight:700;letter-spacing:1.8px}header small{font-size:11px;letter-spacing:1px;color:#65736b}.screen{flex:1;min-height:0;background:#fafaf4;border:1px solid #b8c0af;border-radius:13px;padding:14px;display:flex;flex-direction:column;box-shadow:inset 0 1px 3px #33422c12;gap:8px}.label{font-size:12px;letter-spacing:1.6px;font-weight:650;color:#647167}.expression{flex:1;min-height:0;position:relative;cursor:text;touch-action:manipulation;user-select:none;outline:none;overflow:hidden}.chars{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500;font-size:36px;line-height:1.34;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0;overflow:hidden;min-height:100%;color:#283c31}.char{position:relative;flex:0 0 .72em;width:.72em;white-space:pre;text-align:center;display:inline-block;height:1.34em}.char.cursor:before{content:"";position:absolute;left:-1px;top:9%;height:82%;width:2px;background:#287d59;border-radius:1px;animation:blink 1.2s step-end infinite}.char.end{flex-basis:3px;width:3px}@keyframes blink{0%,65%,100%{opacity:1}80%{opacity:0}}.hint{position:absolute;top:3px;left:1px;color:#8a9184;font-size:14px;pointer-events:none}.tools{display:flex;align-items:center;justify-content:flex-end;gap:8px}.tools button{width:63px;height:37px;border-radius:7px;font-size:22px;background:#e4e7dc;box-shadow:none}.tools .grow{flex:1;font-size:11px;color:#778178}.answer{border-top:1px solid #c9cec0;padding-top:10px;min-height:75px}.answer-top{display:flex;align-items:center;justify-content:space-between}.detail{font-size:12px;color:#627266;text-align:right;min-height:15px}.result{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:39px;line-height:1.2;font-weight:650;letter-spacing:-1.8px;overflow-wrap:anywhere;color:#244738}.result.error{font-family:inherit;font-size:16px;letter-spacing:0;line-height:1.4;color:#a04435}.keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(42px,1fr));gap:7px;height:43%;max-height:360px;min-height:226px}button{font:inherit;border:1px solid #c5c9bf;background:#fcfcf6;color:#28362d;border-radius:10px;box-shadow:0 2px 0 #b8bcb0;font-size:clamp(22px,5.4vw,30px);font-weight:550;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .08s,transform .08s}button:active{transform:translateY(2px);box-shadow:none;background:#cbd6ca}button:focus-visible{outline:3px solid #729e85;outline-offset:1px}.operator{background:#cfd6c9;color:#324d3e}.special{font-size:clamp(14px,3.8vw,19px);font-weight:750;letter-spacing:.3px}.clear{background:#d8c9b8;border-color:#c8b9a7}.enter{background:#365a49;border-color:#365a49;color:white;box-shadow:0 2px 0 #244234}.enter:active{background:#244234}.foot{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#667169;letter-spacing:.2px;white-space:nowrap}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}@media(max-height:650px){main{gap:7px;padding:8px 12px}.screen{padding:10px;gap:5px}.keypad{gap:5px}.answer{min-height:60px}.result{font-size:31px}.tools button{height:30px}.foot{font-size:10px}}@media(min-width:560px){main{height:min(880px,100dvh);box-shadow:0 0 35px #33422c20}}
 
@@ -97,7 +97,7 @@ header .brand{min-width:0}
 #aboutDialog h1{font-size:25px;letter-spacing:1.2px;margin:0 0 4px}
 #aboutDialog .version{font-size:15px;margin:0 0 14px}
 #aboutDialog .maker{font-size:11px;letter-spacing:1.5px;color:#6c686c;margin:0 0 20px}
-#aboutClose{width:100%;padding:11px;font-size:16px;background:var(--enter);border-radius:10px;border-color:#d67e9b}
+#aboutClose{width:100%;padding:11px;font-size:16px;background:transparent;border-radius:0;border:0;box-shadow:none}
 #pasteInline{position:absolute;z-index:2;inset:0;display:flex;align-items:center;gap:5px;background:var(--number);padding:3px}
 #pasteNative{min-width:0;flex:1;font:inherit;font-size:16px;color:var(--ink);padding:6px 3px;border:1px solid #d67e9b;border-radius:5px;background:#fff;min-height:28px;max-height:100%}
 #pasteDismiss{font-size:16px;width:28px;height:28px;flex:none;box-shadow:none;background:var(--erase)}
@@ -128,15 +128,24 @@ main.fx-mode .keypad{flex-basis:calc(55% - clamp(29px,5.3dvh,42px) - 5px);max-he
 @media(max-height:650px){main.fx-mode .keypad{flex-basis:calc(53% - clamp(29px,5.3dvh,42px) - 5px)}.market-tile{padding:3px 5px}.market-price{font-size:clamp(14px,4vw,17px)}.market-name{font-size:9px}.market-change{font-size:10px}.market-time{font-size:9px}.unit-picker button,.fx-edit button{min-height:22px}}
 @media(max-height:520px){main.fx-mode .keypad{flex-basis:calc(49% - clamp(29px,5.3dvh,42px) - 5px)}.market-tile{padding:2px 5px}.market-price{font-size:14px}.market-change{font-size:9px}.market-panel{gap:2px 4px}.unit-picker button,.fx-edit button{min-height:20px;padding:2px 5px}}
 @media(max-width:340px){.market-name{letter-spacing:0}.market-tile{padding-left:4px;padding-right:4px}.unit-picker button{padding:3px 5px}}
-/* 0.17: concise in-window guidance; equal-size UNIT switches. */
+/* 0.18: compact shared controls, plain source URL and close button. */
 .hint,.converter-guide{font-size:12px;line-height:1.3;color:#969397;font-weight:400;letter-spacing:0;white-space:nowrap}
 .converter-guide{flex:none}
-.unit-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:53%;gap:4px}
-.unit-picker button{width:100%;height:35px;font-size:13px;padding:0 3px;border-radius:7px}
+.unit-picker,.fx-edit{display:flex;width:auto;gap:3px;justify-content:flex-end}
+.unit-picker button,.fx-edit button{width:48px;height:25px;min-height:25px;min-width:0;padding:0 3px;border-radius:5px;font-size:10px}
+.fx-edit #fxLeft,.fx-edit #fxRight{font-size:15px}
 .segment button[data-mode="FX"]{font-size:clamp(9px,2.8vw,12px);letter-spacing:0}
-@media(max-height:650px){.unit-picker button{height:28px;font-size:12px}}
-@media(max-height:520px){.unit-picker button{height:25px;font-size:11px}.converter-guide,.hint{font-size:11px}}
-@media(max-width:340px){.unit-picker button{padding:0 2px}.unit-picker{width:52%}.segment button[data-mode="FX"]{font-size:9px}}
+#fxDetails a.source-url{display:inline-block;max-width:100%;overflow-wrap:anywhere;color:var(--ink);text-decoration:none;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;-webkit-tap-highlight-color:transparent}
+#fxDetails a.source-url:focus-visible,#fxDetails a.source-url:hover{text-decoration:underline;outline:0}
+#fxDetails p.source{font-size:12px}
+#aboutClose,#aboutClose:active,#aboutClose:focus{background:transparent;border:0;box-shadow:none;outline:0;border-radius:0;color:var(--ink);transform:none;-webkit-tap-highlight-color:transparent}
+#aboutClose:focus-visible{text-decoration:underline}
+button.market-price{background:transparent;border:0;box-shadow:none;padding:0;min-width:0;color:var(--ink);border-radius:3px;text-align:right;font:inherit;font-weight:650;font-size:clamp(14px,4.2vw,19px);font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.market-price:disabled{cursor:default}
+button.market-price.copied,button.market-price:active:not(:disabled){color:#b54a76;background:transparent}
+@media(max-height:650px){.unit-picker button,.fx-edit button{height:22px;min-height:22px}button.market-price{font-size:clamp(14px,4vw,17px)}}
+@media(max-height:520px){.unit-picker button,.fx-edit button{height:20px;min-height:20px}.converter-guide,.hint{font-size:11px}button.market-price{font-size:14px}}
+@media(max-width:340px){.unit-picker button,.fx-edit button{padding:0 2px}.segment button[data-mode="FX"]{font-size:9px}}
 </style></head>
 <body><div class="ios-blur-fix" aria-hidden="true"></div><main>
 <header><div class="brand"><button id="aboutOpen" type="button" aria-label="FG CALC バージョン・再読み込み"><img src="icon-512.png" alt=""></button><span>FG CALC</span></div><div class="header-right"><button type="button" id="soundToggle" aria-label="操作音" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m15 9 6 6m0-6-6 6"/></svg></button></div></header>
@@ -150,18 +159,17 @@ main.fx-mode .keypad{flex-basis:calc(55% - clamp(29px,5.3dvh,42px) - 5px);max-he
 <div class="pair-divider" aria-hidden="true">⇄</div>
 <div class="convert-box" id="side1" role="button" tabindex="0" aria-label="右側を入力"><div class="unit" id="unit1"></div><div class="converted" id="value1">0</div></div>
 </div>
-<div id="fxInfo" class="fx-info" hidden><span id="rateText" aria-live="polite"></span><button id="refreshRate" type="button">更新</button><button id="manualRate" type="button">手入力</button><button id="rateDetails" type="button" aria-label="為替レート詳細">ⓘ</button></div>
+<div id="fxInfo" class="fx-info" hidden><span id="rateText" aria-live="polite"></span><button id="refreshRate" type="button">更新</button><button id="rateDetails" type="button" aria-label="為替レート詳細">ⓘ</button></div>
 <div class="conversion-note" id="conversionNote" hidden></div>
 <div id="bootNotice" role="status" hidden>起動できませんでした。FGアイコン → 閉じる で再読み込みしてください。</div><div id="displayNotice" hidden role="status"></div><div class="answer" id="answer"><div class="answer-top"><span class="label" id="answerLabel">ANSWER</span><span class="detail" id="detail"></span></div><div id="result" class="result" tabindex="0" role="button" title="タッチで数値をコピー" aria-label="計算結果をコピー" aria-live="polite">0</div></div>
 </section>
 <div class="tools" id="tools"><button type="button" data-key="π">π</button><button type="button" data-key="²">x²</button><button type="button" data-key="√">√</button><button type="button" id="clear">CLEAR</button><button type="button" id="left" aria-label="カーソルを左へ">←</button><button type="button" id="right" aria-label="カーソルを右へ">→</button></div>
-<section class="market-panel" id="marketPanel" aria-label="相場参考値" hidden><div class="market-tile"><span class="market-name">NIKKEI</span><span class="market-price" id="marketPriceNIKKEI">—</span><span class="market-change flat" id="marketChangeNIKKEI">—</span></div><div class="market-tile"><span class="market-name">DOW</span><span class="market-price" id="marketPriceDOW">—</span><span class="market-change flat" id="marketChangeDOW">—</span></div><div class="market-tile"><span class="market-name">D/Y</span><span class="market-price" id="marketPriceUSDJPY">—</span><span class="market-change flat" id="marketChangeUSDJPY">—</span></div><div class="market-tile"><span class="market-name">WTI</span><span class="market-price" id="marketPriceWTI">—</span><span class="market-change flat" id="marketChangeWTI">—</span></div><div class="market-time" id="marketTime">相場未取得</div></section>
+<section class="market-panel" id="marketPanel" aria-label="相場参考値" hidden><div class="market-tile"><span class="market-name">NIKKEI</span><button type="button" class="market-price" id="marketPriceNIKKEI" disabled>—</button><span class="market-change flat" id="marketChangeNIKKEI">—</span></div><div class="market-tile"><span class="market-name">DOW</span><button type="button" class="market-price" id="marketPriceDOW" disabled>—</button><span class="market-change flat" id="marketChangeDOW">—</span></div><div class="market-tile"><span class="market-name">D/Y</span><button type="button" class="market-price" id="marketPriceUSDJPY" disabled>—</button><span class="market-change flat" id="marketChangeUSDJPY">—</span></div><div class="market-tile"><span class="market-name">WTI</span><button type="button" class="market-price" id="marketPriceWTI" disabled>—</button><span class="market-change flat" id="marketChangeWTI">—</span></div><div class="market-time" id="marketTime">相場未取得</div></section>
 <div class="keypad" id="keypad" aria-label="電卓キー"><div class="op-row" id="operators"></div><div class="number-grid" id="numbers"></div><button type="button" class="enter" data-key="ENTER">ENTER ↵</button></div>
 </main>
-<dialog class="rate-dialog" id="rateDialog"><form id="rateForm"><label for="rateInput">1 USD = 何円？</label><input id="rateInput" inputmode="decimal" autocomplete="off" placeholder="例：150.50"><p id="rateError" role="alert"></p><menu><button type="button" id="cancelRate">取消</button><button type="submit">設定</button></menu></form></dialog>
-<dialog class="rate-dialog" id="fxDetails"><strong>為替レート詳細</strong><p id="rateFull"></p><p>提供元：Frankfurter（参考レート）</p><p>両替手数料は含まれません。実際の取引レートとは異なります。</p><p>営業日の日次更新。取得できない場合は保存済みレートまたは手入力を使用します。</p><p>相場4銘柄：世界の株価（<a href="https://nikkei225jp.com/oil/" target="_blank" rel="noopener noreferrer">データ元</a>）。10時・16時に取得する参考値。D/Yと換算レートは別です。</p><menu><button id="closeDetails" type="button">閉じる</button></menu></dialog>
+<dialog class="rate-dialog" id="fxDetails"><strong>為替レート詳細</strong><p id="rateFull"></p><p class="source">提供元：世界の株価<br><a class="source-url" href="https://nikkei225jp.com/oil/" target="_blank" rel="noopener noreferrer">https://nikkei225jp.com/oil/</a></p><p>下部のD/Yと同じ参考レートです。両替手数料は含みません。</p><p>取得日時はMARKET下部に表示します。取得できない場合は前回の取得値を使用します。</p><menu><button id="closeDetails" type="button">閉じる</button></menu></dialog>
 <div id="clipToast" role="status" hidden></div>
-<dialog class="rate-dialog" id="aboutDialog" aria-labelledby="aboutTitle"><img src="icon-512.png" alt="FG CALC アイコン"><h1 id="aboutTitle">FG CALC</h1><p class="version">Version 0.17</p><p class="maker">FUKUDAGUMI</p><button type="button" id="aboutClose">閉じる ⟳</button></dialog>
+<dialog class="rate-dialog" id="aboutDialog" aria-labelledby="aboutTitle"><img src="icon-512.png" alt="FG CALC アイコン"><h1 id="aboutTitle">FG CALC</h1><p class="version">Version 0.18</p><p class="maker">FUKUDAGUMI</p><button type="button" id="aboutClose" aria-label="閉じる（更新を確認）">×</button></dialog>
 <dialog class="rate-dialog" id="copyDialog"><label for="copyText">数値を選択してコピー</label><input id="copyText" readonly><menu><button id="closeCopy" type="button">閉じる</button></menu></dialog>
 <script>
 // Recovery stays independent of the calculator scripts, even on a script load failure.
@@ -225,8 +233,8 @@ function unitKind(k){return Object.prototype.hasOwnProperty.call(units,k)?k:"inc
 function convert(raw,mode,side,rate,kind="inch"){
  let a=parse(raw);
  if(mode==="UNIT"){const u=units[unitKind(kind)];return round(op(a,rat(u.n,u.d),side===0?"*":"/"),u.places[side===0?0:1])}
- if(mode==="FX"&&!rate)throw Error("為替レートを取得・入力してください");
- let f=decimal(String(rate));if(f.n<=0n)throw Error("レートは正の数を入力してください");return round(op(a,f,side===0?"*":"/"),2)
+ if(mode==="FX"&&!rate)throw Error("レート未取得");
+ let f=decimal(String(rate));if(f.n<=0n)throw Error("レート未取得");return round(op(a,f,side===0?"*":"/"),2)
 }
 const api={calculate:s=>round(parse(s)),ave,sum,heron,convert,units,unitKind,list,validNumber:s=>NUMBER.test(normalize(s)),validExpression:s=>{try{parse(s);return true}catch{return false}}};if(typeof module!=="undefined")module.exports=api;else root.Calc=api
 })(globalThis);
@@ -243,9 +251,8 @@ function resultFor(expr,mode,significant=false){
  return {result:mode==="AVE"&&!significant?a.normal:a.result,detail:mode==="AVE"?"合計 "+a.sum+" ／ "+a.count+"個 ／ "+(significant?"有効"+a.digits+"桁":"通常"):mode==="SUM"?a.count+"個":"3辺",significant:mode==="AVE"&&significant,error:false,complete:true,editing:false,edited:false};
 }
 function convertLive(s,mode,rate,explicit=false){
+ if(mode==="FX"&&!rate)return {...s,result:"—",detail:"レート未取得",error:false};
  if(!s.expr)return {...s,result:"0",detail:"",error:false};
- // UNIT defaults are placeholders, not conversion results.
- if(mode==="UNIT"&&s.pristine)return {...s,result:"1",detail:"",error:false};
  try{return {...s,result:calc.convert(s.expr,mode,s.side,rate,s.unitKind),detail:"",error:false}}
  catch(e){return {...s,result:"—",detail:explicit||calc.validExpression(s.expr)?e.message:"",error:false}}
 }
@@ -333,7 +340,11 @@ function reduce(s,key,mode,rate){
  if(!listMode(mode)&&key==="|")return s;
  return insert(s,key,mode,rate);
 }
-function side(s,n){if(n===s.side)return s;if(s.unitKind&&s.pristine)return {...s,side:n};return {...empty(),side:n,...(s.unitKind?{unitKind:s.unitKind}:{})}}
+function side(s,n,mode,rate){
+ if(n===s.side)return s;
+ if(s.pristine)return convertLive({...s,side:n,expr:"1",pos:1},mode,rate);
+ return convertLive({...empty(),side:n,...(s.unitKind?{unitKind:s.unitKind}:{})},mode,rate);
+}
 const MODES=["CALC","AVE","SUM","HERON","UNIT","FX"],SESSION_KEY="fgcalc-work-v014";
 function saveWork(storage,mode,states){
  try{storage.setItem(SESSION_KEY,JSON.stringify({mode,states}));return true}catch{return false}
@@ -357,23 +368,6 @@ function loadWork(storage,rate){
  return out;
 }
 const api={empty,initial,reduce,side,converter,listMode,convertLive,keyFromKeyboard,enterMode,marker,cursor,hitTest,normalizePaste,pasteNumber,copyValue,saveWork,loadWork,SESSION_KEY};if(typeof module!=="undefined")module.exports=api;else root.CalcState=api
-})(globalThis);
-
-</script>
-<script>
-(function(root){
-const URL="https://api.frankfurter.dev/v2/rate/usd/jpy",KEY="fgcalc-fx-v1";
-const day=(date=new Date())=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
-function valid(x){return x&&Number.isFinite(Number(x.rate))&&Number(x.rate)>0&&typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)}
-function load(storage){try{let x=JSON.parse(storage.getItem(KEY));return valid(x)?x:null}catch{return null}}
-function save(storage,x){try{storage.setItem(KEY,JSON.stringify(x))}catch{}return x}
-async function latest(fetcher,storage,force=false,now=new Date()){
- let old=load(storage);if(!force&&old?.checked===day(now))return {record:old,status:old.manual?"manual":"cached"};
- try{let r=await fetcher(URL,{cache:"no-store",signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error("HTTP "+r.status);let x=await r.json();if(x.base!=="USD"||x.quote!=="JPY"||!valid(x))throw Error("Invalid rate");return {record:save(storage,{rate:String(x.rate),date:x.date,checked:day(now),manual:false}),status:"fresh"}}
- catch(e){return {record:old,status:old?"offline":"unavailable"}}
-}
-function manual(storage,rate,now=new Date()){if(!/^\d+(?:\.\d+)?$/.test(rate)||!Number.isFinite(Number(rate))||Number(rate)<=0)throw Error("正のレートを入力してください");return save(storage,{rate,date:day(now),checked:day(now),manual:true})}
-const api={latest,load,manual,URL};if(typeof module!=="undefined")module.exports=api;else root.FX=api
 })(globalThis);
 
 </script>
@@ -455,6 +449,8 @@ const api={create,kind,KEY};if(typeof module!=="undefined")module.exports=api;el
  }
  const fmt=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
  function formatNumber(n){return fmt.format(Object.is(n,-0)?0:n)}
+ function quoteText(n){return Number.isFinite(n)&&n>0?formatNumber(n).replace(/,/g,""):null}
+ function exchangeRate(record){const value=quoteText(record?.market?.USDJPY?.price);return value&&Number(value)>0?value:undefined}
  function signed(n){return n<0?"−"+formatNumber(-n):n>0?"+"+formatNumber(n):formatNumber(0)}
  function timeLabel(market,now=Date.now()){
    const d=new Date(market.updatedAt);
@@ -462,7 +458,7 @@ const api={create,kind,KEY};if(typeof module!=="undefined")module.exports=api;el
    const p=k=>parts.find(x=>x.type===k)?.value||"";
    return p("month")+"/"+p("day")+" "+p("hour")+":"+p("minute")+" 取得"+(now-d.getTime()>STALE?"・前回値":"");
  }
- const api={URL,KEY,TTL,STALE,KEYS,validate,load,latest,formatNumber,signed,timeLabel};
+ const api={URL,KEY,TTL,STALE,KEYS,validate,load,latest,formatNumber,quoteText,exchangeRate,signed,timeLabel};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FGMarket=api;
 })(globalThis);
 
@@ -474,15 +470,17 @@ let storage;try{storage=localStorage}catch{storage={getItem:()=>null,setItem:()=
 const sound=KeySound.create(storage);
 function showSound(){const b=$("soundToggle");b.setAttribute("aria-pressed",String(sound.enabled()));b.setAttribute("aria-label",sound.enabled()?"操作音 ON（押すとOFF）":"操作音 OFF（押すとON）");b.title=sound.enabled()?"操作音 ON":"操作音 OFF";b.classList.toggle("muted",!sound.enabled())}
 $("soundToggle").onclick=()=>{sound.toggle();showSound()};showSound();
-let record=FX.load(storage),fxStatus=record?"cached":"unavailable",fetching=false;
-const restored=CalcState.loadWork(storage,record?.rate),states=restored.states;
-let mode=restored.mode;
 let marketRecord=FGMarket.load(storage),marketStatus=marketRecord?"cached":"unavailable",marketFetching=false,marketLastAttempt=-Infinity;
+const restored=CalcState.loadWork(storage,FGMarket.exchangeRate(marketRecord)),states=restored.states;
+let mode=restored.mode;
+const marketNames={NIKKEI:"日経平均",DOW:"NYダウ",USDJPY:"ドル円",WTI:"WTI"};
 function renderMarket(){
  const market=marketRecord?.market;
  for(const k of FGMarket.KEYS){
    const x=market?.[k],price=$("marketPrice"+k),change=$("marketChange"+k);
    price.textContent=x?FGMarket.formatNumber(x.price):"—";
+   price.disabled=!x;
+   price.setAttribute("aria-label",marketNames[k]+" "+price.textContent+(x?" をコピー":" 未取得"));
    change.textContent=x?FGMarket.signed(x.change)+"  "+FGMarket.signed(x.percent)+"%":"—";
    change.className="market-change "+(x?.change>0?"up":x?.change<0?"down":"flat");
  }
@@ -494,11 +492,14 @@ function renderMarket(){
 async function refreshMarket(force=false){
  const now=Date.now();
  if(marketFetching||(!force&&now-marketLastAttempt<60000))return;
+ if(navigator.onLine===false){marketStatus=marketRecord?"offline":"unavailable";renderMarket();renderRate();return}
  if(!force&&marketRecord&&now-marketRecord.checkedAt<FGMarket.TTL)return;
- if(navigator.onLine===false){marketStatus=marketRecord?"offline":"unavailable";renderMarket();return}
- marketFetching=true;marketLastAttempt=now;renderMarket();
+ marketFetching=true;marketLastAttempt=now;renderMarket();renderRate();
  const x=await FGMarket.latest(fetch.bind(window),storage,marketRecord,force,now);
- marketRecord=x.record||marketRecord;marketStatus=x.status;marketFetching=false;renderMarket();
+ marketRecord=x.record||marketRecord;marketStatus=x.status;marketFetching=false;
+ // Exactly the same D/Y price supplies the tile, header and calculation.
+ states.FX=CalcState.convertLive(states.FX,"FX",rate());
+ renderMarket();renderRate();if(mode==="FX")render();else saveWork();
 }
 function selectUnit(kind){
  if(mode!=="UNIT"||Calc.unitKind(kind)!==kind||current().unitKind===kind)return;
@@ -511,7 +512,7 @@ function saveWork(){
  const ok=CalcState.saveWork(storage,mode,states);if(ok)lastSaved=value;return ok
 }
 window.fgSaveWork=saveWork;
-const chars=$("chars"),editor=$("editor"),result=$("result"),current=()=>states[mode],rate=()=>record?.rate;
+const chars=$("chars"),editor=$("editor"),result=$("result"),current=()=>states[mode],rate=()=>FGMarket.exchangeRate(marketRecord);
 const ops=["(",")","/","×","−","+"],digits=["7","8","9","4","5","6","1","2","3",".","0","BS"],funcs=["π","²","√"];
 function make(key,parent){let b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=key==="BS"?"◁ BS":key;b.className=parent==="operators"?"operator":key==="BS"?"backspace":"";if(key==="BS")b.setAttribute("aria-label","◁ BS 1文字削除");$(parent).append(b)}
 ops.forEach(k=>make(k,"operators"));digits.forEach(k=>make(k,"numbers"));
@@ -579,15 +580,16 @@ function input(key,fromArrow=false){
  sound.play(KeySound.kind(key,mode,next));
 }
 function renderRate(){
- const full=record?("1 USD = "+record.rate+" JPY · "+record.date+(record.manual?"（手入力）":fxStatus==="offline"?"（保存レート）":"")):"レート未取得";
- const short=record?(record.rate+"円/USD · "+record.date.slice(5).replace("-","/")+(record.manual?" 手":fxStatus==="offline"?" 保存":"")):"レート未取得";
+ const value=rate(),market=marketRecord?.market;
+ let time=market?FGMarket.timeLabel(market):"";
+ if(market&&marketStatus==="offline"&&!time.includes("前回値"))time+="・前回値";
+ const full=value?"1 USD = "+value+" JPY · "+time:marketFetching?"レート取得中…":"レート未取得";
+ const short=value?"1 USD = "+value+" JPY":marketFetching?"レート取得中…":"レート未取得";
  const detail=states.FX.detail;
- const text=fetching?"取得中…":detail&&record?detail:short;
- $("rateText").textContent=text;$("rateText").title=full+(detail?" / "+detail:"");
- $("rateFull").textContent=full+(detail?" ／ "+detail:"");
- $("refreshRate").disabled=fetching;$("manualRate").disabled=fetching;
+ $("rateText").textContent=short;$("rateText").title=full;
+ $("rateFull").textContent=full+(detail&&value?" ／ "+detail:"");
+ $("refreshRate").disabled=marketFetching;
 }
-async function refresh(force=false){if(fetching)return;fetching=true;renderRate();let x=await FX.latest(fetch.bind(window),storage,force);record=x.record||record;fxStatus=x.status;fetching=false;states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();if(mode==="FX")render()}
 function switchMode(next){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;CalcState.enterMode(states,mode,next,rate());mode=next;let conv=CalcState.converter(mode),list=CalcState.listMode(mode);for(let b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
  $("expressionLabel").textContent=({CALC:"EXPRESSION",AVE:"AVE MODE",SUM:"SUM MODE",HERON:"HERON · 3辺長",UNIT:"UNIT CONVERTER",FX:"CURRENCY CONVERTER"})[mode];
  main.classList.toggle("fx-mode",mode==="FX");
@@ -596,7 +598,7 @@ function switchMode(next){stopArrow();cancelEditorGesture();closePasteInline();l
  $("convert").hidden=!conv;$("answer").hidden=conv;$("fxInfo").hidden=mode!=="FX";$("conversionNote").hidden=mode!=="UNIT";
  for(let b of $("operators").children)b.disabled=list&&(mode==="HERON"||!["−","+"].includes(b.dataset.key));
  for(let b of $("tools").querySelectorAll("[data-key]"))b.disabled=list;
- if(mode==="FX"){states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();refresh();renderMarket();void refreshMarket()}render()
+ if(mode==="FX"){states.FX=CalcState.convertLive(states.FX,"FX",rate());renderRate();renderMarket();void refreshMarket()}render()
 }
 $("clear").onclick=()=>input("CLEAR");
 // Activate at pointer release without moving the button or waiting for a synthetic
@@ -627,14 +629,11 @@ function bindKeys(container){
  });
 }
 bindKeys($("keypad"));bindKeys($("tools"));
-function choose(n){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n);render()}
+function choose(n){stopArrow();cancelEditorGesture();closePasteInline();lastTap=null;if(!CalcState.converter(mode)||n===current().side)return;states[mode]=CalcState.side(current(),n,mode,rate());render()}
 for(let i of [0,1]){$("side"+i).addEventListener("click",e=>{if(!editor.contains(e.target)&&performance.now()>editorHeldUntil)choose(i)});$("side"+i).addEventListener("keydown",e=>{if(e.target===$("side"+i)&&(e.key===" "||(e.key==="Enter"&&current().side!==i))){e.preventDefault();e.stopPropagation();choose(i)}})}
-$("refreshRate").onclick=()=>{void refresh(true);void refreshMarket(true)};
+$("refreshRate").onclick=()=>{void refreshMarket(true)};
 for(const k of Object.keys(Calc.units))$("unitPick"+k).onclick=()=>selectUnit(k);
 $("fxClear").onclick=()=>input("CLEAR");
-$("manualRate").onclick=()=>{$("rateInput").value=rate()||"";$("rateError").textContent="";$("rateDialog").showModal();$("rateInput").focus();$("rateInput").select()};
-$("cancelRate").onclick=()=>$("rateDialog").close();
-$("rateForm").onsubmit=e=>{e.preventDefault();try{record=FX.manual(storage,$("rateInput").value.trim());fxStatus="manual";states.FX=CalcState.convertLive(states.FX,"FX",rate());$("rateDialog").close();renderRate();render()}catch(e){$("rateError").textContent=e.message}};
 $("rateDetails").onclick=()=>{renderRate();$("fxDetails").showModal()};
 $("closeDetails").onclick=()=>$("fxDetails").close();
 // Clipboard feedback is overlaid, not added to the keypad layout.
@@ -643,9 +642,42 @@ function nativeCopy(value){
  const t=$("copyText");t.value=value;$("copyDialog").showModal();t.focus();t.select();
  try{if(document.execCommand("copy")){$("copyDialog").close();toast("COPIED");return}}catch{}
 }
+let marketClipboard=null,marketCopySerial=0;
+function clearMarketClipboard(){marketClipboard=null;marketCopySerial++}
+function copyLegacy(value){
+ const t=document.createElement("textarea");
+ t.value=value;t.readOnly=true;t.setAttribute("aria-hidden","true");
+ Object.assign(t.style,{position:"fixed",top:"0",left:"0",width:"1px",height:"1px",opacity:"0",fontSize:"16px",pointerEvents:"none"});
+ const active=document.activeElement;
+ document.body.append(t);
+ try{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length);return document.execCommand("copy")===true}
+ catch{return false}
+ finally{t.remove();try{active?.focus({preventScroll:true})}catch{}}
+}
+function flashMarketPrice(button){
+ button.classList.add("copied");clearTimeout(button.copyTimer);
+ button.copyTimer=setTimeout(()=>button.classList.remove("copied"),650);
+}
+async function copyMarketPrice(key,button){
+ const value=FGMarket.quoteText(marketRecord?.market?.[key]?.price);
+ if(value===null)return;
+ const serial=++marketCopySerial;
+ marketClipboard={value,time:Date.now()};
+ flashMarketPrice(button);
+ let copied=false;
+ try{
+   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);copied=true}
+   else copied=copyLegacy(value);
+ }catch{if(serial===marketCopySerial)copied=copyLegacy(value)}
+ if(serial===marketCopySerial)toast(copied?"COPIED":"アプリ内にコピー");
+}
+for(const k of FGMarket.KEYS){
+ const button=$("marketPrice"+k);
+ button.addEventListener("click",()=>{void copyMarketPrice(k,button)});
+}
 async function copyAnswer(){
  const value=CalcState.copyValue(current(),mode);if(value===null){toast("確定した数値がありません");return}
- stopArrow();
+ clearMarketClipboard();stopArrow();
  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);toast("COPIED")}catch{nativeCopy(value)}
 }
 result.addEventListener("click",copyAnswer);
@@ -671,6 +703,13 @@ function showPasteInline(target){
  try{pasteNative.focus({preventScroll:true})}catch{pasteNative.focus()}
 }
 async function requestPaste(){
+ // A market quote copied in this app can be pasted directly once, including
+ // iOS Home Screen environments that deny Clipboard API access.
+ if(mode==="CALC"&&marketClipboard){
+   const copied=marketClipboard;
+   clearMarketClipboard();
+   if(Date.now()-copied.time<=180000&&insertNumber(copied.value))return;
+ }
  const target={mode,state:current(),serial:++pasteSerial};
  // Call readText immediately within the activating pointer event.
  try{
@@ -696,7 +735,7 @@ pasteNative.addEventListener("click",e=>e.stopPropagation());
 pasteNative.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closePasteInline();editor.focus({preventScroll:true})}});
 document.addEventListener("paste",e=>{
  if(e.target.matches("input,textarea,[contenteditable=true]")||document.querySelector("dialog[open]"))return;
- const text=e.clipboardData?.getData("text/plain");if(text===undefined)return;e.preventDefault();insertNumber(text)
+ const text=e.clipboardData?.getData("text/plain");if(text===undefined)return;clearMarketClipboard();e.preventDefault();insertNumber(text)
 });
 // Resolve the cursor on the first completed tap. A nearby second tap pastes,
 // without moving the selected cursor again. Long presses never paste.
@@ -741,7 +780,7 @@ for(const [id,key] of [["left","LEFT"],["right","RIGHT"],["fxLeft","LEFT"],["fxR
 window.addEventListener("pointerup",e=>{if(arrow?.id===e.pointerId)stopArrow();if(editorGesture?.id===e.pointerId)cancelEditorGesture()});
 window.addEventListener("pointercancel",()=>{stopArrow();cancelEditorGesture()});
 for(const event of ["blur","pagehide"])window.addEventListener(event,()=>{stopArrow();cancelEditorGesture()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopArrow();cancelEditorGesture()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopArrow();cancelEditorGesture();clearMarketClipboard()}});
 // Conversion output long-press copies; ordinary tap continues to select the input side.
 for(let i=0;i<2;i++){
  const val=$("value"+i);let g=null,suppress=false;
@@ -750,9 +789,9 @@ for(let i=0;i<2;i++){
  val.addEventListener("pointercancel",()=>{g=null});val.addEventListener("contextmenu",e=>e.preventDefault());
  val.addEventListener("click",e=>{if(suppress){e.stopPropagation();suppress=false}});
 }
-document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||((e.key==="Enter"||e.key===" ")&&e.target.id&&(/^(unitPick|fxClear|fxLeft|fxRight)/).test(e.target.id))||document.querySelector("dialog[open]")||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
+document.addEventListener("keydown",e=>{if(e.target.matches("input,textarea")||((e.key==="Enter"||e.key===" ")&&e.target.id&&(/^(unitPick|fxClear|fxLeft|fxRight|marketPrice)/).test(e.target.id))||document.querySelector("dialog[open]")||e.key==="Tab"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;let k=CalcState.keyFromKeyboard(e.key);if([...ops,...funcs,...digits,"ENTER","CLEAR","LEFT","RIGHT"].includes(k)){e.preventDefault();input(k)}});
 function resize(){const vv=window.visualViewport;const h=vv&&Math.abs(vv.scale-1)<.02?Math.min(vv.height,window.innerHeight):window.innerHeight;main.style.setProperty("--app-height",Math.round(h)+"px");render()}
-window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{if(mode==="FX")refresh();void refreshMarket()});
+window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",()=>{if(!document.querySelector("dialog[open]"))resize()});window.addEventListener("focus",()=>{void refreshMarket()});
 window.addEventListener("pagehide",saveWork);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveWork()});
 switchMode(mode);resize();renderMarket();window.fgReady=true;$("bootNotice").hidden=true;
@@ -870,4 +909,4 @@ window.setInterval(()=>{if(!document.hidden){renderMarket();void refreshMarket()
 })(globalThis);
 
 </script>
-<script>window.fgUpdater=FGUpdate.create(window,"0.17");window.fgUpdater.start();</script></body></html>
+<script>window.fgUpdater=FGUpdate.create(window,"0.18");window.fgUpdater.start();</script></body></html>
